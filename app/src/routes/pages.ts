@@ -9,7 +9,14 @@ import { reviewerOf, stewardOnly } from '../lib/review';
 import { ask, shareQuestion } from '../holon/holon';
 import { anthropicConfigured } from '../holon/anthropic';
 import { limitReached } from '../holon/usage';
+import prisma from '../lib/db';
 import { runChecks } from '../ops/monitor';
+import { emit, retryEvent } from '../ops/events';
+import { exportArchive } from '../ops/export';
+import { wipeSandbox } from '../ops/record-mode';
+import { fileAccess } from '../ops/artifact-files';
+import { getObject, storageConfigured } from '../ops/storage';
+import { stewardPage, wipeConfirmPage } from '../site/pages/steward';
 import { page } from '../site/layout';
 import { operationsPage } from '../site/pages/operations';
 import { renderAnswer, usd } from '../site/ui';
@@ -49,6 +56,16 @@ router.get('/artifacts/:id', (req, res) => {
   if (!body) return notFound(req, res);
   send(req, res, 'Artifact', body);
 });
+// An artifact's file, where its rights let anyone read it (CAP-ART-003); agents read other permitted files directly
+router.get('/artifacts/:id/file', async (req, res) => {
+  const a = commons().artifacts.get(req.params.id);
+  if (!a?.storedFile || fileAccess(a.rights) !== 'public' || !storageConfigured()) return notFound(req, res);
+  const obj = await getObject(a.storedFile.key).catch(() => null);
+  if (!obj) return notFound(req, res);
+  res.setHeader('Content-Type', a.storedFile.contentType ?? obj.contentType);
+  res.setHeader('Content-Disposition', `inline; filename="${a.storedFile.key.split('/').pop()}"`);
+  res.send(obj.body);
+});
 router.get('/questions', (req, res) => send(req, res, 'Questions', questionsPage()));
 router.get('/questions/:id', (req, res) => {
   const body = questionPage(req.params.id);
@@ -70,9 +87,14 @@ router.get('/agents/:id', (req, res) => {
 });
 router.get('/costs', async (req, res) => send(req, res, 'Costs', await costsPage()));
 router.get('/funding', (req, res) => send(req, res, 'Funding', fundingPage()));
+const OPS_NOTICES: Record<string, string> = {
+  ran: 'The checks ran. Results below.',
+  test: 'A test event was sent. The worker should handle it within a few seconds: reload to see it under Events.',
+  retried: 'The event is back in the queue.',
+  notretried: 'That event could not be retried (it is not failed, or does not exist).',
+};
 router.get('/operations', async (req, res) => {
-  const notice = req.query.ran === '1' ? 'The checks ran. Results below.' : undefined;
-  send(req, res, 'Operations', await operationsPage(reviewerOf(res)?.role === 'steward', notice));
+  send(req, res, 'Operations', await operationsPage(reviewerOf(res)?.role === 'steward', OPS_NOTICES[q(req.query.done)]));
 });
 router.post('/operations/run', stewardOnly, async (_req, res) => {
   try {
@@ -80,8 +102,43 @@ router.post('/operations/run', stewardOnly, async (_req, res) => {
   } catch (err) {
     console.error('[monitor] steward run failed:', err);
   }
-  res.redirect(303, '/operations?ran=1');
+  res.redirect(303, '/operations?done=ran');
 });
+// The worker end to end: a steward sends a test event and sees it handled (T-EVT-001)
+router.post('/operations/test-event', stewardOnly, async (_req, res) => {
+  await emit(prisma, { type: 'ops.test', subjectKind: 'ops', subjectId: 'test', data: { sentBy: reviewerOf(res)?.name ?? 'steward' } });
+  res.redirect(303, '/operations?done=test');
+});
+router.post('/operations/events/:id/retry', stewardOnly, async (req, res) => {
+  const ok = await retryEvent(String(req.params.id), reviewerOf(res)?.name ?? 'steward');
+  res.redirect(303, `/operations?done=${ok ? 'retried' : 'notretried'}`);
+});
+
+// The full export (CAP-REC-007): everything publishable, as plain files with a manifest
+router.get('/export.tar.gz', async (_req, res) => {
+  try {
+    const { archive, manifest } = await exportArchive();
+    res.setHeader('Content-Type', 'application/gzip');
+    res.setHeader('Content-Disposition', `attachment; filename="commons-export-${manifest.createdAt.slice(0, 10)}.tar.gz"`);
+    res.send(archive);
+  } catch (err) {
+    console.error('[export] failed:', err);
+    res.status(503).type('text').send('The export could not be built just now.');
+  }
+});
+
+// The steward view: record mode and the sandbox wipe (CAP-REC-004, SRF-STW-003)
+router.get('/steward', stewardOnly, async (req, res) => {
+  const wiped = q(req.query.wiped);
+  send(req, res, 'Steward', await stewardPage(wiped ? `The sandbox records were wiped (${wiped} deleted). The wipe is logged below.` : req.query.cancelled ? 'Nothing was wiped: the confirmation did not match.' : undefined));
+});
+router.get('/steward/wipe', stewardOnly, async (req, res) => send(req, res, 'Wipe the sandbox records', await wipeConfirmPage()));
+router.post('/steward/wipe', stewardOnly, async (req, res) => {
+  if (q(req.body?.confirm).toLowerCase() !== 'wipe') return res.redirect(303, '/steward?cancelled=1');
+  const deleted = await wipeSandbox(reviewerOf(res)?.name ?? 'steward');
+  res.redirect(303, `/steward?wiped=${Object.values(deleted).reduce((s, n) => s + n, 0)}`);
+});
+
 router.get('/state',(req, res) => send(req, res, 'State of the commons', statePage()));
 router.get('/changelog', (req, res) => send(req, res, 'Changelog', changelogPage()));
 router.get('/changes', async (req, res) => send(req, res, 'Changes', await changesPage()));

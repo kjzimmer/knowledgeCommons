@@ -18,7 +18,7 @@ interim).
 | `map/` | Layer 1: purpose, domains, glossary, evidence levels and kinds, agreement statuses, rights statuses |
 | `artifacts/` | One file per work: citation, kind, rights status and why, how it entered, summary, short quotations |
 | `entries/` | One file per claim entry: evidence level, agreement status and why, strongest objection, unknowns, sources |
-| `questions/` | Open questions the commons is holding, with positions and cruxes |
+| `questions/` | Open questions the commons is holding, with positions and cruxes; `questions/<id>/reading.md` holds a question's recorded reading, written from the export and committed by a person (decision 0007) |
 | `agents/` | One folder per agent (development standard, section 5): `spec.md` (what it does and never does), `config.yaml` (provider, model, limits), `CHANGELOG.md`, and once it runs `instructions.md`, `tests/` (its test set) and `tested-on.yaml` |
 | `requirements/` | How the app is specified: the development standard, principles (L1), system standards (L2, stubs), surface and capability requirements (L3), and the generated `traceability.md` |
 | `decisions/` | Decision records: one per significant technical choice, with options and a recommendation; Karl decides |
@@ -29,7 +29,7 @@ interim).
 | `demo/` | Sample data for parts that are not built yet. Clearly labelled; not real activity |
 | `app/` | The web app that indexes this repository and serves Holon and the pages |
 | `config/` | Model prices used to compute the cost of every call |
-| `docs/` | The working log, roadmap and open questions for the people building the commons (`docs/STATUS.md`), reports, and incoming briefs (`docs/incoming/`) |
+| `docs/` | The working log, roadmap and open questions for the people building the commons (`docs/STATUS.md`), reports, incoming briefs (`docs/incoming/`), and reviews and findings for the next revision (`docs/reviews/`) |
 | `CLAUDE.md` | Orientation for AI coding sessions working on this repository |
 | `prisma/` | The web app's database schema and migrations |
 

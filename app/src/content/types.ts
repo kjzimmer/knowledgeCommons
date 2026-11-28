@@ -17,6 +17,8 @@ export interface Rights {
   status: string;
   why: string;
   permission?: string;
+  /** For permission granted: "public" when the recorded terms allow anyone to read and download the file */
+  terms?: string;
 }
 
 export interface Artifact {
@@ -32,6 +34,8 @@ export interface Artifact {
   note?: string;
   /** Repository-relative path of the full text, where rights allow it to be held */
   fullText?: string;
+  /** The artifact's file in the object store (R2), `artifacts/<id>/<name>`, where rights allow one (decision 0010) */
+  storedFile?: { key: string; bytes?: number; sha256?: string; contentType?: string };
   /** Markdown body: summary and short quotations */
   body: string;
   file: string;

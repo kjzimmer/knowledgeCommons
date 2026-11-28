@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parse as parseYaml } from 'yaml';
+import { fileAccess, validFileKey } from '../ops/artifact-files';
 import {
   Agent, Artifact, Basis, CommonsContent, Contributor, Entry, Named, Passage, Question,
 } from './types';
@@ -122,7 +123,13 @@ export function loadContent(): LoadResult {
       url: data.url ? str(data.url) : null,
       year: typeof data.year === 'number' ? data.year : null,
       topics: arr(data.topics),
-      rights: { status: str(rights.status), why: str(rights.why), permission: rights.permission ? str(rights.permission) : undefined },
+      rights: {
+        status: str(rights.status),
+        why: str(rights.why),
+        permission: rights.permission ? str(rights.permission) : undefined,
+        terms: rights.terms ? str(rights.terms) : undefined,
+      },
+      storedFile: data.storedFile ? (data.storedFile as Artifact['storedFile']) : undefined,
       entered: { how: str(entered.how), by: str(entered.by), date: str(entered.date) },
       basis: str(data.basis) as Basis,
       note: data.note ? str(data.note) : undefined,
@@ -136,6 +143,11 @@ export function loadContent(): LoadResult {
     if (!bases.includes(a.basis)) errors.push(`${file}: unknown basis "${a.basis}"`);
     checkTopics(file, a.topics);
     checkContributor(file, a.entered.by);
+    if (a.storedFile) {
+      // A file in the object store only where the rights allow one, at the artifact's own key (CAP-ART-005)
+      if (fileAccess(a.rights) === 'none') errors.push(`${file}: stored file named but rights status "${a.rights.status}" allows no file`);
+      if (!a.storedFile.key || !validFileKey(a.id, a.storedFile.key)) errors.push(`${file}: storedFile.key must be artifacts/${a.id}/<name>`);
+    }
     if (a.fullText) {
       // The commons never holds full text unless the rights status allows it
       if (!fullTextAllowed.has(a.rights.status)) errors.push(`${file}: full text held but rights status "${a.rights.status}" does not allow it`);

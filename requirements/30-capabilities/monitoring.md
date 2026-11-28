@@ -132,3 +132,29 @@ status: verified
 origin: Claude Code, stage 1
 decisions: []
 ```
+
+### CAP-MON-011 · The event queue
+
+```yaml
+statement: The system shall report a failed check when the event worker is not running, an event has failed every retry, or a ready event has waited more than 15 minutes.
+rationale: "Decision 0006: a failure is never silent (SYS-EVT-003)."
+parents: [P-02, P-09]
+verification: [T-EVT-003]
+phase: now
+status: verified
+origin: Claude Code, stage 2 (decision 0006)
+decisions: ["0006"]
+```
+
+### CAP-MON-012 · The object store
+
+```yaml
+statement: The system shall report a warning while the object store is not configured.
+rationale: Without it, artifact files cannot be stored and the nightly export is built but not kept.
+parents: [P-01, P-02]
+verification: [T-MON-012]
+phase: now
+status: built
+origin: Claude Code, stage 2 (decision 0010)
+decisions: ["0010"]
+```

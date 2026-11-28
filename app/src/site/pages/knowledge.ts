@@ -5,6 +5,7 @@ import { commons } from '../../content/load';
 import { search, SearchHit } from '../../content/search';
 import { Entry } from '../../content/types';
 import { html, Html, text } from '../../lib/html';
+import { fileAccess } from '../../ops/artifact-files';
 import {
   artifactLine, contributorName, entryCard, levelBadge, markdown, provenance, rightsBadge, statusBadge, topicName,
 } from '../ui';
@@ -89,6 +90,9 @@ export function artifactPage(id: string): Html | null {
 <div class="meta">${rightsBadge(a.rights.status)} <span class="badge">${a.kind}</span> ${a.topics.map((t) => html`<span class="badge topic">${topicName(t)}</span>`)}</div>
 ${provenance({ contributor: a.entered.by, basis: a.basis })}
 <dl class="fields">
+  <dt>Full text</dt><dd>${a.fullText || a.storedFile
+    ? html`<span class="badge ok">Full text held</span>${a.storedFile && fileAccess(a.rights) === 'public' ? html` <a href="/artifacts/${a.id}/file">Open the file</a>` : a.storedFile ? html` <span class="muted">Readable by the commons' agents under the recorded permission; not for download.</span>` : ''}`
+    : html`<span class="badge">Citation only: not openly available</span>`}</dd>
   <dt>Rights</dt><dd>${a.rights.why}${a.rights.permission === 'to-request' ? html`<br><a href="/permissions">On the permission log as a request to make</a>` : ''}</dd>
   <dt>Link</dt><dd>${a.url ? html`<a href="${a.url}" rel="noopener" target="_blank">${a.url}</a>` : html`<span class="muted">None recorded</span>`}</dd>
   <dt>How it entered</dt><dd>${a.entered.how}, by ${contributorName(a.entered.by)}, ${a.entered.date}</dd>

@@ -13,7 +13,7 @@ rationale: The draft period's use is rough and not meant to be kept.
 parents: [P-02, P-04]
 verification: [T-REC-001]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 5
 decisions: []
 ```
@@ -26,7 +26,7 @@ rationale: So they can be wiped together.
 parents: [P-02]
 verification: [T-REC-002]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 5
 decisions: ["0007"]
 ```
@@ -39,7 +39,7 @@ rationale: Change brief 0.1, section 5.
 parents: [P-04]
 verification: [T-REC-003]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 5
 decisions: []
 ```
@@ -52,7 +52,7 @@ rationale: Change brief 0.1, section 5.
 parents: [P-02]
 verification: [T-REC-004]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 5
 decisions: []
 ```
@@ -65,7 +65,7 @@ rationale: Change brief 0.1, section 5; answers to change brief 0.1, B4.
 parents: [P-01]
 verification: [T-REC-004]
 phase: now
-status: proposed
+status: built
 origin: answers to change brief 0.1, B4
 decisions: []
 ```
@@ -78,7 +78,7 @@ rationale: The switch to keep is a Governance entry in CHANGELOG.md, written by 
 parents: [P-02, P-03]
 verification: [T-REC-006]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 5
 decisions: []
 ```
@@ -93,7 +93,7 @@ rationale: Database records as plain files, readings, and artifact files the rig
 parents: [P-01]
 verification: [T-REC-007]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, sections 6 and 7
 decisions: ["0007"]
 ```
@@ -106,7 +106,7 @@ rationale: "Keeps the open question of how the whole commons is kept answerable:
 parents: [P-01]
 verification: [T-REC-007]
 phase: now
-status: proposed
+status: built
 origin: Karl, 2026-11-23 (docs/STATUS.md, open question 2)
 decisions: ["0007"]
 ```
@@ -119,7 +119,7 @@ rationale: The app has no write access to the repository; pushing to the deploy 
 parents: [P-01, P-03]
 verification: [T-REC-009]
 phase: now
-status: proposed
+status: verified
 origin: Stage 0 report, question 1 (Karl, 2026-11-23)
 decisions: ["0007"]
 ```
@@ -132,7 +132,7 @@ rationale: Keeps throwaway material out of the repository's history; in keep mod
 parents: [P-01]
 verification: [T-REC-009]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B1
 decisions: ["0007"]
 ```

@@ -40,3 +40,29 @@ status: verified
 origin: Claude Code, stage 1
 decisions: []
 ```
+
+### SRF-OPS-004 · The event queue
+
+```yaml
+statement: The system shall show on the Operations page the event queue's counts, recent events with their state and result, and to a steward a retry control on each failed event.
+rationale: "Decision 0006: every event and its result is kept and visible; a steward retries failed events (SYS-EVT-003)."
+parents: [P-02, P-09]
+verification: [T-EVT-001, T-EVT-002]
+phase: now
+status: built
+origin: Claude Code, stage 2 (decision 0006)
+decisions: ["0006"]
+```
+
+### SRF-OPS-005 · The export on request
+
+```yaml
+statement: The system shall offer on the Operations page a download of the full export, built on request.
+rationale: P-01, a complete copy is always available.
+parents: [P-01]
+verification: [T-REC-007]
+phase: now
+status: built
+origin: Claude Code, stage 2 (decision 0007)
+decisions: ["0007"]
+```

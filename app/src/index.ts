@@ -10,6 +10,9 @@ import apiRouter from './routes/api';
 import pageRouter from './routes/pages';
 import { monitorJob } from './ops/monitor';
 import { registerJob, startScheduler } from './ops/scheduler';
+import { startEventWorker } from './ops/events';
+import { exportJob } from './ops/export';
+import { noteRecordMode } from './ops/record-mode';
 
 const app = express();
 app.disable('x-powered-by');
@@ -32,6 +35,7 @@ app.use('/assets', express.static(path.join(REPO_ROOT, 'app/public'), { maxAge: 
 app.use(express.json({ limit: '64kb' }));
 app.use('/api/v1', apiRouter);
 
+app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 app.use(cookieParser());
 app.get('/r/:token', acceptReviewLink);
 app.use(reviewGate);
@@ -40,7 +44,13 @@ app.use(pageRouter);
 const port = Number(process.env.PORT) || 3100;
 app.listen(port, () => {
   console.log(`[commons] listening on ${port}`);
-  // Scheduled jobs (decision 0006): in-process, recorded in the database. SCHEDULER=off disables them locally
+  // Scheduled jobs and the event worker (decision 0006): in-process, recorded in the database.
+  // SCHEDULER=off disables both locally.
   registerJob(monitorJob());
-  if (process.env.SCHEDULER !== 'off') startScheduler();
+  registerJob(exportJob());
+  void noteRecordMode().catch((err) => console.error('[record-mode] could not record the mode:', err));
+  if (process.env.SCHEDULER !== 'off') {
+    startScheduler();
+    startEventWorker();
+  }
 });

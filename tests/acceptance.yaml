@@ -40,8 +40,8 @@ tests:
   # ── Artifacts ────────────────────────────────────────────────────────────────────────────────────────────
   - { id: T-ART-001, title: "Artifact metadata points to its stored file", kind: automated, status: planned, how: "Content check: every artifact with a file reference resolves to an object in the store." }
   - { id: T-ART-002, title: "Artifact files are written and read through the S3-compatible interface", kind: automated, status: planned, how: "Write and read a file against a test bucket." }
-  - { id: T-ART-003, title: "Access to a file follows its rights status", kind: automated, status: planned, how: "One artifact per rights status; open ones readable by a visitor, permission-granted ones only by agents, others have no file." }
-  - { id: T-ART-005, title: "No file is held without rights that allow it", kind: automated, status: planned, how: "Content check and store check fail when a not-held artifact has a file." }
+  - { id: T-ART-003, title: "Access to a file follows its rights status", kind: automated, status: passing, file: app/src/ops/stage2.test.ts, how: "One artifact per rights status; open ones readable by a visitor, permission-granted ones only by agents, others have no file." }
+  - { id: T-ART-005, title: "No file is held without rights that allow it", kind: automated, status: written, file: app/src/ops/stage2.test.ts, how: "Content check and store check fail when a not-held artifact has a file." }
   - { id: T-ART-006, title: "Every artifact shows 'Full text held' or 'Citation only'", kind: automated, status: planned, how: "Render an artifact page and a source card for each case." }
 
   # ── Growth: scout and budget ─────────────────────────────────────────────────────────────────────────────
@@ -60,13 +60,16 @@ tests:
   - { id: T-GRW-014, title: "Fair-use limits hold", kind: manual, status: passing, how: "Built and checked in the concept demo (2026-10-20)." }
 
   # ── Records and export ───────────────────────────────────────────────────────────────────────────────────
-  - { id: T-REC-001, title: "Record mode defaults to sandbox", kind: automated, status: planned, how: "Without RECORD_MODE, the mode is sandbox; with keep, keep." }
+  - { id: T-REC-001, title: "Record mode defaults to sandbox", kind: automated, status: passing, file: app/src/ops/stage2.test.ts, how: "Without RECORD_MODE, the mode is sandbox; with keep, keep." }
   - { id: T-REC-002, title: "Draft-period records carry the sandbox flag", kind: automated, status: planned, how: "In sandbox mode, create one record of each kind." }
-  - { id: T-REC-003, title: "The sandbox banner shows on every page", kind: automated, status: planned, how: "Render pages in sandbox mode and in keep mode." }
-  - { id: T-REC-004, title: "The wipe deletes sandbox records, keeps what it must, is confirmed twice and logged", kind: automated, status: planned, how: "Seed one record of each kind; wipe; check what remains and the log entry." }
-  - { id: T-REC-006, title: "A record-mode switch is logged with steward and time", kind: automated, status: planned, how: "Switch the mode as a steward." }
-  - { id: T-REC-007, title: "The export holds everything publishable, with a manifest, checksums, schema version and commit", kind: automated, status: planned, how: "Produce an export; verify the manifest against the files." }
-  - { id: T-REC-009, title: "The readings command writes reading.md files: first audited seed readings in sandbox, all in keep", kind: automated, status: planned, how: "Run the command against an export in each mode." }
+  - { id: T-REC-003, title: "The sandbox banner shows on every page", kind: automated, status: passing, file: app/src/ops/stage2.test.ts, how: "Render pages in sandbox mode and in keep mode." }
+  - { id: T-REC-004, title: "The wipe deletes sandbox records, keeps what it must, is confirmed twice and logged", kind: manual, status: planned, how: "On the draft site once there are sandbox records (stage 3): open /steward, start the wipe, check the two confirmations, what remains and the log entry. The table order is checked automatically in app/src/ops/stage2.test.ts." }
+  - { id: T-REC-006, title: "A record-mode switch is logged with steward and time", kind: manual, status: planned, how: "After the stage 2 deploy, /steward shows 'Record mode first recorded: sandbox'; a later change of RECORD_MODE on Railway adds an entry." }
+  - { id: T-REC-007, title: "The export holds everything publishable, with a manifest, checksums, schema version and commit", kind: manual, status: planned, how: "Download /export.tar.gz from the draft site and run npm run readings:pull -- --file on it: it verifies every checksum and prints the schema version and commit. The archive format is checked automatically in app/src/ops/stage2.test.ts." }
+  - { id: T-EVT-001, title: "The worker handles an event end to end, and the result is kept", kind: manual, status: planned, how: "On the draft site, as a steward: Operations > Send a test event; within seconds it shows as done with its note." }
+  - { id: T-EVT-002, title: "A failed handler retries with growing waits and ends as failed after five attempts; a steward can retry it", kind: automated, status: written, file: app/src/ops/stage2.test.ts, how: "Retry delays and the attempt limit are checked in code; the claim query runs on Postgres and is checked on the draft site with T-EVT-001." }
+  - { id: T-EVT-003, title: "The monitor fails on failed events, a stopped worker or an event waiting too long", kind: automated, status: passing, file: app/src/ops/stage2.test.ts, how: "Unit test of checkQueue." }
+  - { id: T-REC-009, title: "The readings command writes reading.md files: first audited seed readings in sandbox, the latest recorded in keep", kind: automated, status: passing, file: app/src/ops/stage2.test.ts, how: "Run the command against an export in each mode." }
 
   # ── Monitoring ───────────────────────────────────────────────────────────────────────────────────────────
   - { id: T-MON-001, title: "The checks run every six hours and when a steward asks", kind: manual, status: passing, how: "After deploy: the Operations page shows a scheduled run within six hours; the steward's button adds a run. Passed 2026-11-28 (Karl), with finding F5 in docs/reviews/findings-change-brief-0.1.md." }
@@ -75,6 +78,7 @@ tests:
   - { id: T-MON-005, title: "A job late by more than twice its interval fails", kind: automated, status: passing, file: app/src/ops/monitor.test.ts, how: "Unit test of checkJob." }
   - { id: T-MON-006, title: "A spent share fails, 80% warns", kind: automated, status: passing, file: app/src/ops/monitor.test.ts, how: "Unit test of checkBudget." }
   - { id: T-MON-007, title: "The same failures are not emailed twice within a day; changed failures are", kind: automated, status: passing, file: app/src/ops/monitor.test.ts, how: "Unit test of shouldAlert." }
+  - { id: T-MON-012, title: "The object store shows as a warning until it is configured, then ok", kind: manual, status: planned, how: "On /operations: a warning before the R2_* variables are set; ok after." }
   - { id: T-MON-007-live, title: "A failed check reaches Karl's inbox", kind: manual, status: passing, how: "With RESEND_API_KEY and MONITOR_ALERT_TO set, set ANTHROPIC_KEY_EXPIRES to a date within 14 days, run the checks; an email arrives. Restore the date. Passed 2026-11-28 (Karl)." }
   - { id: T-MON-008, title: "The Operations page shows instructions, results and jobs; only stewards can run the checks", kind: automated, status: passing, file: app/src/site/pages/pages.test.ts, how: "Render the page as a visitor and as a steward." }
   - { id: T-MON-010, title: "No check reports a key's value", kind: manual, status: passing, how: "Code review: checkKeyExpiry receives only whether the key is set; no result reads a secret (2026-11-27)." }

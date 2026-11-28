@@ -3,6 +3,7 @@
 
 import { Html, html, Part } from '../lib/html';
 import { Reviewer } from '../lib/review';
+import { recordMode, SANDBOX_BANNER } from '../ops/record-mode';
 
 const NAV: [string, string][] = [
   ['/', 'Ask Holon'],
@@ -52,7 +53,7 @@ export function page(o: PageOptions): string {
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-<div class="banner">Concept demo, for invited reviewers. Content marked <em>AI-drafted, unreviewed</em> or <em>sample</em> shows how the commons would work; it is not reviewed knowledge.</div>
+<div class="banner">Concept demo, for invited reviewers. Content marked <em>AI-drafted, unreviewed</em> or <em>sample</em> shows how the commons would work; it is not reviewed knowledge.${recordMode() === 'sandbox' ? html`<br><strong>${SANDBOX_BANNER}</strong>` : ''}</div>
 <header class="site">
   <div class="wrap header-row">
     <a class="brand" href="/"><span class="ph">[COMMONS NAME]</span><span class="tag">a knowledge commons on living systems</span></a>

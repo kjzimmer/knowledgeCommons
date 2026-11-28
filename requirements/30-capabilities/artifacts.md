@@ -10,7 +10,7 @@ rationale: Metadata is knowledge and stays in plain files; files live in the obj
 parents: [P-01]
 verification: [T-ART-001]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 7
 decisions: ["0007", "0010"]
 ```
@@ -23,7 +23,7 @@ rationale: Cloudflare R2 today; the interface keeps the store portable.
 parents: [P-01, P-11]
 verification: [T-ART-002]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 7
 decisions: ["0010"]
 ```
@@ -36,7 +36,7 @@ rationale: Access follows rights status.
 parents: [P-01, P-02]
 verification: [T-ART-003]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 7
 decisions: ["0010"]
 ```
@@ -49,7 +49,7 @@ rationale: Change brief 0.1, section 7.
 parents: [P-02]
 verification: [T-ART-003]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 7
 decisions: ["0010"]
 ```
@@ -62,7 +62,7 @@ rationale: Never store a copyrighted work's full text without recorded permissio
 parents: [P-02]
 verification: [T-ART-005]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, sections 7 and 16
 decisions: ["0010"]
 ```

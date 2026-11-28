@@ -1,6 +1,6 @@
 # The state of [COMMONS NAME]
 
-*27 November 2026. Updated at the end of every work session that changes something. What happened, and when:
+*28 November 2026. Updated at the end of every work session that changes something. What happened, and when:
 [CHANGELOG.md](CHANGELOG.md).*
 
 ## What this is
@@ -85,8 +85,11 @@ Status of the work:
 - **Stage 1, foundations (done, 27 Nov):** requirements (`requirements/`: 11 principles, 134 requirements for
   this slice, each with its tests, all proposed); eight decision records for Karl to decide (`decisions/`); agent
   specifications for all thirteen agents; the monitor with its Operations page; the budget shares.
-- **Next:** stage 2 (record mode, the question record in the database, artifact files in R2), then one seed
-  question (Q6, on polycrisis) all the way through the loop.
+- **Stage 2, storage (built 28 Nov, being tested):** sandbox record mode with a banner and a steward wipe; the
+  question record in the database; events handled reliably and kept with their results; a full export of
+  everything publishable (`/export.tar.gz`, and nightly); artifact files in an object store, readable according to
+  their rights.
+- **Next:** one seed question (Q6, on polycrisis) all the way through the loop.
 
 ## Main open questions
 

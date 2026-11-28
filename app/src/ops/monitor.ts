@@ -10,6 +10,8 @@ import { anthropicConfigured } from '../holon/anthropic';
 import { fairUse, logCall } from '../holon/usage';
 import { budget, spend, Spend, Budget } from './budget';
 import { scheduledJobs, Job } from './scheduler';
+import { queueState, workerState } from './events';
+import { storageConfigured } from './storage';
 
 export type Result = 'ok' | 'warn' | 'fail';
 
@@ -107,6 +109,23 @@ export function checkBudget(b: Budget, s: Spend, dailyCeilingUsd: number, warnAt
     });
   }
   return out;
+}
+
+/** The event queue (decision 0006): failed events, and ready events waiting too long, mean the worker needs a person */
+export function checkQueue(
+  q: { failed: number; oldestReady: Date | null },
+  workerRunning: boolean,
+  now: Date,
+  lateAfterMinutes = 15,
+): CheckResult {
+  const base = { id: 'events', name: 'Event queue' };
+  if (!workerRunning) return { ...base, result: 'fail', detail: 'The event worker is not running, so nothing that events trigger will happen.' };
+  if (q.failed > 0) return { ...base, result: 'fail', detail: `${q.failed} event${q.failed === 1 ? ' has' : 's have'} failed after every retry. Retry from the Operations page once the cause is fixed.` };
+  if (q.oldestReady) {
+    const minutes = Math.round((now.getTime() - q.oldestReady.getTime()) / 60_000);
+    if (minutes > lateAfterMinutes) return { ...base, result: 'fail', detail: `An event has waited ${minutes} minutes; the worker is behind or stuck.` };
+  }
+  return { ...base, result: 'ok', detail: 'No failed events; nothing waiting long.' };
 }
 
 /** Whether to email: there are failures, and either they differ from the last alert's or that alert is old */
@@ -280,11 +299,17 @@ export async function runChecks(trigger: 'schedule' | 'steward'): Promise<Monito
   results.push(checkKeyExpiry(anthropicConfigured(), process.env.ANTHROPIC_KEY_EXPIRES, now, settings.keyExpiryWarningDays));
   if (database.result === 'ok') {
     results.push(...(await checkJobs(settings)));
+    results.push(checkQueue(await queueState(), workerState().running, now));
     results.push(...checkBudget(budget(), await spend(), fairUse().dailySpendCeilingUsd, settings.budgetWarningShare));
   } else {
     results.push({ id: 'jobs', name: 'Scheduled jobs and budget', result: 'fail', detail: 'Not checked: the database did not answer.' });
   }
   results.push(checkAlerts());
+  results.push(
+    storageConfigured()
+      ? { id: 'storage', name: 'Object store (R2)', result: 'ok', detail: 'Configured for artifact files and the nightly export.' }
+      : { id: 'storage', name: 'Object store (R2)', result: 'warn', detail: 'Not configured (R2_* variables), so artifact files cannot be stored and the nightly export is built but not kept.' },
+  );
 
   const failing = results.filter((r) => r.result === 'fail').map((r) => r.id).sort();
   let lastAlert: { at: Date; failing: string[] } | null = null;

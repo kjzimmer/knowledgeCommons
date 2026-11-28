@@ -1,4 +1,6 @@
-// The commons web app's database: operational data only. Knowledge lives in the repository's files.
+// The commons web app's database: operational and dialog data, with full history and complete exports. Plain
+// files in the repository are the canonical record of knowledge (decision 0007, interim). The question record is
+// specified in requirements/20-system/data-model.md; events follow requirements/20-system/events.md (decision 0006).
 
 generator client {
   provider = "prisma-client-js"
@@ -107,4 +109,329 @@ model GapNote {
   source         String // holon | shared-question
   sharedQuestion String?
   createdAt      DateTime @default(now())
+}
+
+// ─── The question record (change brief 0.1, section 6; requirements/20-system/data-model.md) ─────────────────
+// "sandbox" is set when a record is created, from RECORD_MODE (SYS-DATA-002); a sandbox wipe deletes those rows.
+// agent, provider, model and instructionVersion record who made AI-made rows (CAP-AGT-001).
+
+/// A question in the knowledge loop. Seed questions are loaded from the repository and are never sandbox records.
+model Question {
+  id            String            @id
+  text          String
+  /// karl | participant | holon-gap | mined | dialog | challenge
+  origin        String
+  /// Who or what posed it: a participant id, an artifact id, a contribution id, a revision id, or "seed"
+  originDetail  String?
+  domains       String[]
+  /// open | paused | retired
+  status        String            @default("open")
+  /// knowledge | about-the-commons (governance questions stay outside the loop, CAP-QR-008)
+  kind          String            @default("knowledge")
+  seed          Boolean           @default(false)
+  /// When retired: the question that replaces it (CAP-QR-009)
+  replacedBy    String?
+  sandbox       Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  revisions     ReadingRevision[]
+  contributions Contribution[]
+  endorsements  Endorsement[]
+  follows       Follow[]
+  notices       Notice[]
+
+  @@index([status, kind])
+}
+
+/// One version of a question's reading. Never changed after it is stored (SYS-DATA-001).
+model ReadingRevision {
+  id                 String        @id @default(cuid())
+  questionId         String
+  question           Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// 1, 2, ... per question
+  number             Int
+  /// working-draft | recorded
+  kind               String
+  summary            String
+  unknowns           String
+  /// What changed from the revision before, and why (empty for the first)
+  changeNote         String        @default("")
+  reason             String        @default("")
+  /// The event that triggered this revision
+  triggerEventId     String?
+  revisesId          String?
+  agent              String
+  provider           String
+  model              String
+  instructionVersion String
+  sandbox            Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  points             Point[]
+  challenges         Challenge[]
+  audits             AuditReport[]
+
+  @@unique([questionId, number])
+  @@index([questionId, createdAt])
+}
+
+model Point {
+  id         String          @id @default(cuid())
+  revisionId String
+  revision   ReadingRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  /// Stable across revisions: the same point keeps its key
+  key        String
+  order      Int
+  claim      String
+  /// settled | leaning | contested | unknown | not-studied
+  status     String
+  rationale  String
+  objection  String
+  /// agents-reading | audited | endorsed
+  level      String          @default("agents-reading")
+  /// Changed from the revision before (drops the level back, CAP-QR-019)
+  changed    Boolean         @default(true)
+  sandbox    Boolean         @default(true)
+  sources    PointSource[]
+
+  @@unique([revisionId, key])
+}
+
+model PointSource {
+  id               String  @id @default(cuid())
+  pointId          String
+  point            Point   @relation(fields: [pointId], references: [id], onDelete: Cascade)
+  /// One of these is set: an artifact, or an earlier AI-drafted entry (CAP-QR-007)
+  artifactId       String?
+  entryId          String?
+  location         String  @default("")
+  independenceNote String  @default("")
+  /// verified-full-text | abstract-metadata | unverifiable (null until audited) (CAP-QR-016)
+  provenance       String?
+  provenanceNote   String?
+  sandbox          Boolean @default(true)
+}
+
+model Challenge {
+  id                 String          @id @default(cuid())
+  revisionId         String
+  revision           ReadingRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  pointKey           String
+  /// The strongest case against the point
+  text               String
+  /// [{ artifactId?, citation?, location? }]; empty means "unsourced"
+  sources            Json            @default("[]")
+  /// Challenge questions proposed, as text
+  questions          String[]
+  agent              String
+  provider           String
+  model              String
+  instructionVersion String
+  sandbox            Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+
+  @@index([revisionId])
+}
+
+model AuditReport {
+  id                 String           @id @default(cuid())
+  /// revision | challenge | contribution
+  targetKind         String
+  targetId           String
+  revisionId         String?
+  revision           ReadingRevision? @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  /// [{ pointKey, integrity, reasoning, independence, selfReinforcement: { pass, note } }]
+  checks             Json
+  passed             Boolean
+  agent              String
+  provider           String
+  model              String
+  instructionVersion String
+  sandbox            Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+
+  @@index([targetKind, targetId])
+}
+
+/// A post or a transcript segment (only posts are built now; CAP-DLG-001)
+model Contribution {
+  id                 String       @id @default(cuid())
+  questionId         String
+  question           Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// post | segment
+  kind               String       @default("post")
+  /// participant | facilitator | holon
+  authorKind         String
+  participantId      String?
+  participant        Participant? @relation(fields: [participantId], references: [id])
+  /// Posted by the facilitator or Holon as the challenger's (CAP-DLG-004)
+  asChallenger       Boolean      @default(false)
+  replyToId          String?
+  text               String
+  speaker            String?
+  startMs            Int?
+  endMs              Int?
+  sessionId          String?
+  /// visible | held
+  visibility         String       @default("visible")
+  agent              String?
+  model              String?
+  instructionVersion String?
+  sandbox            Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  extractions        Extraction[]
+
+  @@index([questionId, createdAt])
+}
+
+model Extraction {
+  id                 String                 @id @default(cuid())
+  contributionId     String
+  contribution       Contribution           @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  claims             Json
+  sources            Json
+  respondsTo         Json
+  agent              String
+  provider           String
+  model              String
+  instructionVersion String
+  sandbox            Boolean                @default(true)
+  createdAt          DateTime               @default(now())
+  corrections        ExtractionCorrection[]
+}
+
+/// The author's correction; the original extraction stays (CAP-DLG-007)
+model ExtractionCorrection {
+  id            String     @id @default(cuid())
+  extractionId  String
+  extraction    Extraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  participantId String
+  claims        Json
+  sources       Json
+  respondsTo    Json
+  note          String     @default("")
+  sandbox       Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+}
+
+model Endorsement {
+  id            String      @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id])
+  questionId    String
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  pointKey      String
+  revisionId    String
+  /// endorse | accept-with-reservations | dispute
+  response      String
+  /// The reservation or the reason
+  reason        String      @default("")
+  /// Optional: the participant's position on the question (CAP-DLG-015)
+  position      String      @default("")
+  sandbox       Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+
+  @@index([questionId, pointKey])
+}
+
+/// A joined participant. The email is private (SYS-DATA-003).
+model Participant {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  displayName    String
+  /// steward | participant
+  role           String         @default("participant")
+  joinedAt       DateTime       @default(now())
+  consentVersion String
+  /// The record mode stated in the consent they accepted
+  consentMode    String
+  disclosures    Disclosure[]
+  contributions  Contribution[]
+  endorsements   Endorsement[]
+  follows        Follow[]
+  notices        Notice[]
+}
+
+/// A change makes a new row; the latest is current (SYS-DATA-001)
+model Disclosure {
+  id            String      @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  interests     String      @default("")
+  affiliations  String      @default("")
+  funding       String      @default("")
+  employment    String      @default("")
+  sandbox       Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+
+  @@index([participantId, createdAt])
+}
+
+model Follow {
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@id([participantId, questionId])
+}
+
+model Notice {
+  id            String      @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  revisionId    String
+  /// [{ pointKey, whatChanged, why, level }]
+  changes       Json
+  read          Boolean     @default(false)
+  sandbox       Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+
+  @@index([participantId, read])
+}
+
+// ─── Events (decision 0006; requirements/20-system/events.md) ──────────────────────────────────────────────────
+
+/// The queue and the history in one (SYS-EVT-007). Written in the same transaction as its cause (SYS-EVT-001).
+model Event {
+  id          String    @id @default(cuid())
+  type        String
+  /// The subject events are ordered by (SYS-EVT-006), e.g. "question" / "q6-polycrisis"
+  subjectKind String
+  subjectId   String
+  causeKind   String?
+  causeId     String?
+  data        Json      @default("{}")
+  /// pending | claimed | done | failed
+  state       String    @default("pending")
+  attempts    Int       @default(0)
+  /// When the current claim runs out (SYS-EVT-002)
+  leaseUntil  DateTime?
+  /// Not before this time (retries wait longer each time)
+  availableAt DateTime  @default(now())
+  lastError   String?
+  /// What handling it produced: { records, events, note }
+  triggered   Json?
+  finishedAt  DateTime?
+  /// Private events (about Holon sessions) are never shown or exported
+  private     Boolean   @default(false)
+  sandbox     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@index([state, availableAt])
+  @@index([subjectKind, subjectId, createdAt])
+}
+
+/// Steward actions: sandbox wipes, record-mode changes, event retries. Never wiped (CAP-REC-004, CAP-REC-006).
+model StewardAction {
+  id        String   @id @default(cuid())
+  /// sandbox-wipe | record-mode | event-retry
+  action    String
+  /// The steward's name, or "deployment settings" for a mode set by a steward in Railway
+  steward   String
+  detail    Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([action, createdAt])
 }

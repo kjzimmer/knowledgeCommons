@@ -47,7 +47,13 @@ the design documents win; when they disagree with each other or with what is bui
 | `app/src/ops/scheduler.ts` | In-process job runner; every run recorded in `JobRun` (decision 0006) |
 | `app/src/ops/monitor.ts` | The monitor's checks and email alerts (Resend); results in `MonitorRun`, shown on `/operations` |
 | `app/src/ops/budget.ts` | Budget shares from `growth/budget.yaml` and month-to-date spend per share |
+| `app/src/ops/events.ts` | Events and the worker (decision 0006): `emit()` inside the causing transaction; leases, retries, per-subject order; handlers must be safe to run twice |
+| `app/src/ops/record-mode.ts` | `RECORD_MODE` (sandbox by default), the sandbox flag, the wipe |
+| `app/src/ops/export.ts` | The full export (tar.gz + manifest), nightly to R2 and at `/export.tar.gz` |
+| `app/src/ops/storage.ts`, `artifact-files.ts` | R2 through the S3 interface; who may read an artifact's file (rights) |
+| `app/src/loop/format.ts` | Plain-text shapes of the question record (reading Markdown, provenance summary) |
 | `app/src/scripts/check-trace.ts` | Traceability check; writes `requirements/traceability.md` |
+| `app/src/scripts/readings-pull.ts` | Writes recorded readings from an export to `questions/<id>/reading.md` for a person to commit |
 | `app/src/routes/pages.ts` | Reviewer pages, `POST /ask`, `POST /operations/run` (steward) |
 | `app/src/routes/api.ts` | Public interface `/api/v1` (site keys) |
 | `app/src/site/pages/*.ts` | One file per group of pages |
@@ -59,6 +65,7 @@ the design documents win; when they disagree with each other or with what is bui
 npm run content:check                     # validate all content files (run before committing content)
 npm run trace:check                       # requirements traceability (run after editing requirements/, tests/acceptance.yaml, agents/*/spec.md)
 npm test                                  # automated acceptance tests (Node's test runner; no database needed)
+npm run readings:pull -- --file export.tar.gz   # or --url …/export.tar.gz with COMMONS_LINK_TOKEN set
 npm run typecheck
 npm run dev                               # needs .env (see .env.example); port 3100
 npm run review:link -- --name "X" --email x@y.z [--steward]
@@ -77,7 +84,9 @@ internal-only database: `railway run --service livingSystems -- bash -c 'DATABAS
 - Variables: `ANTHROPIC_API_KEY`, `DATABASE_URL`, `REVIEW_LINK_SECRET`, `PUBLIC_BASE_URL`, `SITE_KEYS`
   (`Abundance Architecture=<key>`), `NODE_ENV=production`. For the monitor: `ANTHROPIC_KEY_EXPIRES`
   (YYYY-MM-DD, set with each new key), `RESEND_API_KEY`, `MONITOR_ALERT_TO` (Karl's address; never in the repo),
-  optional `MONITOR_ALERT_FROM`. Optional: `ANTHROPIC_WORKSPACE_ID`, `HOLON_MODEL`, `DAILY_SPEND_CEILING_USD`,
+  optional `MONITOR_ALERT_FROM`. Record mode: `RECORD_MODE` (`sandbox` unless `keep`; switching is a steward
+  action and a Governance entry). Object store (decision 0010): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (optional `R2_ENDPOINT` for another S3-compatible store). Optional: `ANTHROPIC_WORKSPACE_ID`, `HOLON_MODEL`, `DAILY_SPEND_CEILING_USD`,
   `COMMONS_REPO`, `COMMONS_BRANCH`, `SCHEDULER=off`. Karl sets keys and secrets himself.
 - Never print secrets. To copy a value between services, read it into a shell variable and pass it on.
 - AA staging (`draft.abundancearchitecture.world`) holds `COMMONS_URL` and `COMMONS_SITE_KEY` (the same key as in

@@ -18,6 +18,26 @@ found, what is proposed, and its status. Nothing here is being built unless mark
 | F9 | Decision records and requirements are not shown on the site | Stage 1 review | Proposed |
 | F10 | Events must not be lost when the app stops; how events scale | Review of decision 0006 | Decision 0006 revised and accepted (2026-11-28) |
 | F11 | A rule for discoveries that should stop a version | Review of decision 0006 | Adopted as a working rule |
+| F12 | Small corrections made while building stage 2 | Stage 2 build | Done; listed for the record |
+| F13 | The monitor checks only that R2 is configured, not that it answers; R2 token expiry is not tracked | Setting up R2 | Proposed |
+
+## F12 · Corrections made while building stage 2
+
+None of these changes what the version delivers (F11: continue).
+
+- **Decision 0010's field name.** It named an artifact's stored file `file:`, but `file` is already the artifact
+  record's own path in the loader. Renamed `storedFile: { key, bytes, sha256, contentType }`, and the decision's
+  text updated to match.
+- **Record mode changes.** The brief makes switching to `keep` a steward action. The mode is a deployment setting
+  (`RECORD_MODE` on Railway), so the app cannot know which steward changed it; it records each change it sees at
+  start-up as "set in the deployment settings". Proposal for the next revision: a steward control in the app that
+  records who switched, with the variable as a fallback.
+- **The export is open to every invitee**, not stewards only: P-01 (a complete copy always available), and it
+  excludes everything private. Worth confirming in the next revision, together with how the export is offered once
+  the site is public (a heavy download on demand may need a cached copy).
+- **Waiting events hold back their subject.** An event whose type has no handler yet (for example "question
+  created" before the curator exists) waits, and holds back later events on the same subject (SYS-EVT-006). Correct
+  for now; the next revision may want an explicit "parked" state for events no handler will ever take.
 
 ## F1 · Holon should always answer; gaps become scout tasks
 
@@ -173,3 +193,14 @@ decides.
 **Assessment of F1 to F10 against this rule:** none stops the version. F10 changes how the event table and worker
 are built in stage 2, and decision 0006 now says so; F1 changes Holon's behaviour, which is stage 8's work and
 waits for its second review; the rest are additions or later work.
+
+## F13 · Checking the object store, and its token's expiry
+
+**Found** (setting up R2, 2026-11-28; bucket `living-systems-knowledge-commons`, a bucket-scoped token with Object
+Read & Write). The monitor's object-store check only looks at whether the four `R2_*` variables are set. A wrong
+key, a deleted bucket or an expired token would show as ok until an export or a file read fails. And an R2 token
+can be given an expiry that nothing tracks, unlike the Anthropic key (`ANTHROPIC_KEY_EXPIRES`).
+
+**Proposed.** The check writes, reads and deletes a small test object (`ops/monitor-check.txt`), so it fails when
+the store does not answer; and an optional `R2_TOKEN_EXPIRES` checked like the Anthropic key's expiry. More
+generally (with F6): one list of every key the commons depends on, with its expiry, checked by the monitor.

@@ -59,9 +59,32 @@ order of work: one seed question end to end right after the foundations).
 - **Decisions:** 0006 (as revised after Karl's review: four reliability rules, scaling path, remaining gaps;
   F10) and 0007 accepted, 2026-11-28. Stage 2 builds the event table and worker on 0006. Still proposed: 0001 to
   0005 and 0010.
-- **Next, stage 2:** record mode (`RECORD_MODE`, banner, wipe), the question record in Postgres (draft
-  `requirements/20-system/data-model.md` first), the R2 client and access rules (needs Karl's bucket), the export.
-  Before the question page (stage 3): the design-system first pass (decision 0005) for Karl to review.
+- **Stage 2 (storage) is built, 2026-11-28; not yet committed or deployed.** Waiting for Karl's go-ahead to deploy
+  and test it on the draft site.
+  - L2 standards written: `requirements/20-system/data-model.md` (SYS-DATA-001..005, every record of the question
+    loop) and `events.md` (SYS-EVT-001..008, decision 0006's rules).
+  - Schema: 16 new tables (question record, participants, disclosures, follows, notices, events, steward
+    actions); migration `20261128000000_question_record_and_events`.
+  - Record mode (`app/src/ops/record-mode.ts`): sandbox by default, banner on every page, sandbox flag set at
+    creation, `/steward` with counts, a two-step wipe (type "wipe") and its log, mode changes recorded at start-up.
+  - Events (`app/src/ops/events.ts`): `emit()` in the causing transaction; worker every 5 s claims with a 10-minute
+    lease (`FOR UPDATE SKIP LOCKED`, per-subject order), retries 1/2/4/8 min, failed after 5; `ops.test` handler;
+    queue and failed events with steward retry on `/operations`; the monitor checks the queue.
+  - Export (`app/src/ops/export.ts`, `app/src/lib/tar.ts`): tar.gz of every publishable record as YAML and
+    Markdown plus manifest (checksums, schema version, commit, record mode, exclusions); `/export.tar.gz`; nightly
+    job stores it in R2 when configured. `npm run readings:pull` verifies checksums and writes
+    `questions/<id>/reading.md`.
+  - R2 (`app/src/ops/storage.ts`, `artifact-files.ts`): S3 client (`@aws-sdk/client-s3`, Node 20), access by
+    rights, `/artifacts/<id>/file` for public files, artifact pages say "Full text held" or "Citation only". The
+    artifact field is `storedFile` (not `file`, already used); decision 0010 updated. **Needs Karl's bucket and the
+    four `R2_*` variables**; until then the monitor warns and the nightly export is built but not stored.
+  - `npm test`: 19 automated tests pass; trace check passes (144 L3, 13 L2, 108 tests).
+- **To test after the deploy (Karl):** banner on every page; `/steward` shows "Record mode first recorded:
+  sandbox"; Operations > "Send a test event" shows done within seconds (T-EVT-001); download `/export.tar.gz` and
+  run `npm run readings:pull -- --file <it>` (T-REC-007); the object-store warning (T-MON-012). The wipe (T-REC-004)
+  waits for sandbox records (stage 3).
+- **Next, stage 3:** the design-system first pass (decision 0005) for Karl to review, then Q6 (polycrisis) end to
+  end: curator, challenger and auditor instructions and harnesses, the scout for Q6's works, the question page.
 
 ### Ops update 2026-11-17
 

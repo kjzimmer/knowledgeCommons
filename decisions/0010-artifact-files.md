@@ -40,7 +40,7 @@ For access:
 ## Recommendation
 
 **A with 1.** Layout in the bucket: `artifacts/<artifact-id>/<file>` and `exports/<date>/…`. The artifact's
-metadata in the repository names its file (`file: artifacts/<id>/<name>`, with size and checksum). Variables on
+metadata in the repository names its file (`storedFile: { key: artifacts/<id>/<name>, bytes, sha256 }`; `file` is already the metadata file's own path). Variables on
 `livingSystems`: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (set by Karl; never in
 the repository). The content check fails when an artifact whose rights allow no full text names a file.
 

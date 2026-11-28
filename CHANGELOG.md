@@ -6,6 +6,16 @@ in the repository. The current picture is in [STATE.md](STATE.md).
 
 ## 2026-11-28
 
+- **Release (draft site).** Storage for the question loop:
+  - **Record mode:** the draft starts in sandbox mode, and every page says so. A steward can wipe what the draft
+    period made; works acquired and seed questions are kept.
+  - **The question record:** a database for questions, readings and their full history, dialog, endorsements and
+    disclosures.
+  - **Events:** recorded with what caused them, handled reliably, and kept with their results.
+  - **A full export:** everything publishable as plain files with checksums, downloadable at any time and made
+    nightly.
+  - **Artifact files** go to an object store, readable according to each work's rights.
+
 - **Decision.** Decision 0007 accepted by Karl as interim. Dialog and operational data live in the database with
   full revision history. Recorded readings are plain files in the repository. A complete, self-describing export
   is made nightly. How the whole commons is kept, so that nothing is lost and anyone can fork it, remains an open

@@ -12,13 +12,15 @@
     "dev": "tsx watch --env-file .env app/src/index.ts",
     "content:check": "tsx app/src/scripts/check-content.ts",
     "trace:check": "tsx app/src/scripts/check-trace.ts",
-    "test": "tsx --test app/src/ops/monitor.test.ts app/src/site/pages/pages.test.ts",
+    "test": "tsx --test app/src/ops/monitor.test.ts app/src/site/pages/pages.test.ts app/src/ops/stage2.test.ts",
+    "readings:pull": "tsx app/src/scripts/readings-pull.ts",
     "review:link": "tsx app/src/scripts/review-link.ts",
     "ask": "tsx app/src/scripts/ask.ts",
     "typecheck": "tsc -p app --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.136.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
     "@prisma/client": "^6.19.3",
     "@types/cookie-parser": "^1.4.8",
     "@types/express": "^5.0.6",

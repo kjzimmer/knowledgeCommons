@@ -37,7 +37,7 @@ rationale: A wipe cannot be undone.
 parents: [P-02]
 verification: [T-REC-004]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 5
 decisions: []
 ```
