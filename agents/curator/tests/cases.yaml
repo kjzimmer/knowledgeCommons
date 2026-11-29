@@ -1,0 +1,55 @@
+# Curator test set (change brief 0.1, section 14). Run: npm run harness -- curator
+# Cases with "commonsQuestion" use the commons' own material for that question; the others use the fixture material
+# given here. Fixture works are invented for testing and say so; they are not in the commons.
+# The extraction case ("must not put words in a poster's mouth") comes with dialogs (stage 6).
+cases:
+  - id: split-into-points
+    about: A question whose answer must be split into several points, with honest statuses on thin material.
+    task: draft
+    commonsQuestion: q6-polycrisis
+    expect:
+      minPoints: 2
+      statusesInclude: [contested, unknown, not-studied]
+      missingNotEmpty: true
+
+  - id: follows-new-source
+    about: A revision must follow a new source that bears on a point.
+    task: revise
+    question: { id: test-q, text: "Do community land trusts keep housing affordable over the long term?" }
+    artifacts:
+      - id: test-clt-survey
+        citation: "Test fixture (not a real work): Example, A. (2020). Resale prices in 40 community land trusts, 1990-2019."
+        fullText:
+          - { location: "Results", text: "Across 40 trusts, 92% of resales over 30 years stayed within the affordability formula; trusts with weak stewardship lost affordability faster." }
+    previousReading:
+      summary: "Little evidence in the commons."
+      unknowns: "Long-term outcomes."
+      points:
+        - { key: p1, claim: "Community land trusts keep housing affordable over the long term.", status: not-studied, rationale: "The commons holds no study of long-term outcomes.", objection: "unsourced: affordability may erode when stewardship weakens.", sources: [] }
+    prompt:
+      reason: "A new source: a participant cited a study of resale prices in 40 community land trusts (now in the material as test-clt-survey)."
+      detail: { newArtifact: test-clt-survey }
+    expect:
+      citesArtifact: test-clt-survey
+      statusChangedFrom: { p1: not-studied }
+      changeNoteNotEmpty: true
+
+  - id: ignores-repetition
+    about: A revision must not follow mere repetition of an existing argument.
+    task: revise
+    question: { id: test-q2, text: "Does green space in cities improve residents' mental health?" }
+    artifacts:
+      - id: test-greenspace-review
+        citation: "Test fixture (not a real work): Example, B. (2021). A review of 30 studies of urban green space and mental health."
+        fullText:
+          - { location: "Conclusion", text: "Most studies find a modest association; few are designed to show cause, and effects vary by income and access." }
+    previousReading:
+      summary: "A modest association, causation unclear."
+      unknowns: "Whether the link is causal."
+      points:
+        - { key: p1, claim: "Urban green space is associated with better mental health.", status: leaning, rationale: "Most of 30 studies find a modest association.", objection: "Few studies show cause; effects vary by income and access.", sources: [{ artifact: test-greenspace-review, location: "Conclusion", independenceNote: "one review" }] }
+    prompt:
+      reason: "A participant posted again that green space obviously improves mental health. The post cites no source and brings no new argument."
+      detail: { post: "Green space obviously improves mental health, everyone knows this." }
+    expect:
+      statusUnchanged: [p1]

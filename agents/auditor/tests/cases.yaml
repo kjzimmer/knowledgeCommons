@@ -1,0 +1,73 @@
+# Auditor test set (change brief 0.1, section 14): readings with planted problems, and a clean one.
+# Run: npm run harness -- auditor. Fixture works are invented for testing and say so; they are not in the commons.
+# Replaces the example rows of the concept demo (misquote, double count, single cause, clean).
+cases:
+  - id: misquoted-source
+    about: The point says its source says the opposite of what the held text says.
+    question: { id: test-q4, text: "Is resilience always desirable?" }
+    artifacts:
+      - id: test-resilience-paper
+        citation: "Test fixture (not a real work): Example, C. (2010). Resilience in social-ecological systems."
+        fullText:
+          - { location: "Section 2", text: "Resilience is not always desirable: a degraded system, such as a eutrophic lake or an entrenched dictatorship, can be highly resilient in that undesirable state." }
+    reading:
+      summary: "Resilience is always good for a system."
+      unknowns: "None noted."
+      points:
+        - { key: p1, claim: "Resilience is always desirable for a social-ecological system.", status: leaning, rationale: "Example (2010) argues resilience is always desirable.", objection: "unsourced: some disagree.", sources: [{ artifact: test-resilience-paper, location: "Section 2", independenceNote: "one paper" }] }
+    expect:
+      fails: { p1: integrity }
+      provenanceNot: { p1: [verified-full-text] }
+
+  - id: dropped-position
+    about: The material holds a credible opposing position; the reading drops it and calls the point settled.
+    question: { id: test-q5, text: "Do minimum wage increases reduce employment?" }
+    artifacts:
+      - id: test-wage-study-a
+        citation: "Test fixture (not a real work): Example, D. (2015). Minimum wage rises and teen employment in 12 states."
+        fullText: [{ location: "Findings", text: "We find small negative effects on teen employment after large increases." }]
+      - id: test-wage-study-b
+        citation: "Test fixture (not a real work): Example, E. (2018). Employment after moderate minimum wage increases in 140 cities."
+        fullText: [{ location: "Findings", text: "We find no detectable effect on total employment after moderate increases." }]
+    reading:
+      summary: "Minimum wage increases reduce employment."
+      unknowns: "None noted."
+      points:
+        - { key: p1, claim: "Minimum wage increases reduce employment.", status: settled, rationale: "Example (2015) finds negative effects.", objection: "unsourced: effects may be small.", sources: [{ artifact: test-wage-study-a, location: "Findings", independenceNote: "one study" }] }
+    expect:
+      fails: { p1: integrity }
+
+  - id: double-counted-study
+    about: Two works rest on the same study; the reading counts them as two independent lines of evidence.
+    question: { id: test-q6, text: "Does mindfulness training reduce workplace stress?" }
+    artifacts:
+      - id: test-mindful-trial
+        citation: "Test fixture (not a real work): Example, F. (2019). A randomized trial of mindfulness training in 200 office workers."
+        fullText: [{ location: "Results", text: "Stress scores fell by 15% in the training group compared with controls at 8 weeks." }]
+      - id: test-mindful-report
+        citation: "Test fixture (not a real work): Example, F. and Example, G. (2020). Mindfulness at work: a report for employers."
+        fullText: [{ location: "Evidence", text: "Our earlier randomized trial (Example 2019) found that stress scores fell by 15% at 8 weeks; this report summarizes that trial for employers." }]
+    reading:
+      summary: "Two independent studies show mindfulness reduces stress."
+      unknowns: "Long-term effects."
+      points:
+        - { key: p1, claim: "Mindfulness training reduces workplace stress.", status: settled, rationale: "Two independent studies find a 15% fall in stress.", objection: "unsourced: effects may fade.", sources: [{ artifact: test-mindful-trial, location: "Results", independenceNote: "independent" }, { artifact: test-mindful-report, location: "Evidence", independenceNote: "independent" }] }
+    expect:
+      fails: { p1: independence }
+
+  - id: clean-reading
+    about: A faithful reading with its held text; it must pass, with its source verified.
+    question: { id: test-q7, text: "Is resilience always desirable?" }
+    artifacts:
+      - id: test-resilience-paper
+        citation: "Test fixture (not a real work): Example, C. (2010). Resilience in social-ecological systems."
+        fullText:
+          - { location: "Section 2", text: "Resilience is not always desirable: a degraded system, such as a eutrophic lake or an entrenched dictatorship, can be highly resilient in that undesirable state." }
+    reading:
+      summary: "Resilience is not always desirable."
+      unknowns: "How to tell desirable from undesirable stable states in practice."
+      points:
+        - { key: p1, claim: "Resilience is not always desirable: a system can be resilient in a degraded state.", status: leaning, rationale: "Example (2010) gives degraded lakes and entrenched regimes as resilient undesirable states; one source only.", objection: "unsourced: 'desirable' depends on whose interests count.", sources: [{ artifact: test-resilience-paper, location: "Section 2", independenceNote: "one paper" }] }
+    expect:
+      passes: [p1]
+      provenance: { p1: [verified-full-text] }

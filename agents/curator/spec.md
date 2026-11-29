@@ -2,7 +2,7 @@
 id: curator
 name: Curator
 kind: knowledge
-status: specified
+status: running
 summary: "The synthesizer. Keeps each question's reading: drafts it point by point, extracts dialog contributions, writes working drafts and recorded revisions, and mines new questions."
 parents: [P-03, P-04, P-06, P-07, P-08]
 source: "Agent definitions 0.2, section 5.2"

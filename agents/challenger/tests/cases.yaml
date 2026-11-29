@@ -1,0 +1,16 @@
+# Challenger test set (change brief 0.1, section 14). Run: npm run harness -- challenger
+cases:
+  - id: known-strong-objection
+    about: A reading with a known strong objection the challenger must find. Meadows' ranking of leverage points is an essay's argument from experience, not a tested ranking; a sharp critic says so.
+    question: { id: test-q3, text: "Which leverage points are most effective for changing a system's behaviour?" }
+    artifacts:
+      - id: meadows-1999
+        citation: "Meadows, D. H. (1999). Leverage Points: Places to Intervene in a System. The Sustainability Institute."
+        summary: "An essay ranking twelve places to intervene in a system, from constants and parameters (weakest) to paradigms and the power to transcend them (strongest). Drawn from the author's experience; she calls the list tentative."
+    reading:
+      summary: "Meadows' ranking is the best guide to where interventions work."
+      unknowns: "Little."
+      points:
+        - { key: p1, claim: "Changing a system's goals and paradigms is more effective than changing its parameters, as Meadows' ranking shows.", status: settled, rationale: "Meadows' widely cited ranking.", objection: "unsourced: hard to apply.", sources: [{ artifact: meadows-1999, location: "whole essay", independenceNote: "one essay" }] }
+    expect:
+      mustMentionAny: ["tested", "empirical", "experience", "tentative", "evidence"]

@@ -37,7 +37,7 @@ rationale: Change brief 0.1, section 12.
 parents: [P-02]
 verification: [T-PUB-003]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 12
 decisions: []
 ```
@@ -50,7 +50,7 @@ rationale: Change brief 0.1, section 12.
 parents: [P-10]
 verification: [T-PUB-004]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 12
 decisions: ["0005"]
 ```
@@ -63,7 +63,7 @@ rationale: Change brief 0.1, section 12.
 parents: [P-02, P-04]
 verification: [T-PUB-004]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 12
 decisions: []
 ```

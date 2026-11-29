@@ -8,6 +8,8 @@ export interface ToolSpec {
   description: string;
   /** JSON Schema for the tool's input */
   inputSchema: Record<string, unknown>;
+  /** Ask the provider to keep the input exactly to the schema, where it can (code still validates) */
+  strict?: boolean;
 }
 
 export interface ToolCall {

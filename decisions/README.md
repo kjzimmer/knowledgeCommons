@@ -14,7 +14,7 @@ date, and `CHANGELOG.md` gets a Decision entry.
 | [0002](0002-tech-stack.md) | Which tech stack? | Keep what is built: TypeScript, Node, Express, server-rendered pages, Postgres through Prisma, Railway | proposed |
 | [0003](0003-repository-layout.md) | How is the repository laid out; one repository or two? | Keep the current layout and one repository for this slice; move content into `content/` at a quiet point after it | proposed |
 | [0004](0004-requirements-structure.md) | How are requirements kept and checked? | The development standard's levels, in Markdown files with YAML blocks, tests in one YAML file, a script that checks | proposed |
-| [0005](0005-design-system.md) | Which UX framework and design system? | Server-rendered HTML with one hand-written design system (tokens and components in CSS), a little progressive JavaScript | proposed |
+| [0005](0005-design-system.md) | Which UX framework and design system? | Server-rendered HTML with one hand-written design system (tokens and components in CSS), a little progressive JavaScript | **accepted as provisional** (Karl, 2026-11-29; revisit with early adopters or live text) |
 | [0006](0006-events.md) | How do the parts talk to each other? | Events recorded in Postgres, handled by a worker under four reliability rules; a separate worker service, then a broker, as load calls for it | **accepted** (Karl, 2026-11-28, as revised) |
 | [0007](0007-live-store.md) | Where does question-loop data live? | Postgres for dialog and operational data, plain files for recorded readings, a complete nightly export. Interim | **accepted** (Karl, 2026-11-28) |
 | 0008 | Search: full-text now, hybrid when tests show misses | Reserved (development standard, section 4); not yet drafted | — |

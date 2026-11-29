@@ -17,6 +17,10 @@ import { wipeSandbox } from '../ops/record-mode';
 import { fileAccess } from '../ops/artifact-files';
 import { getObject, storageConfigured } from '../ops/storage';
 import { stewardPage, wipeConfirmPage } from '../site/pages/steward';
+import { designPage } from '../site/pages/design';
+import { questionPage as loopQuestionPage } from '../site/pages/question';
+import { loopQuestions, questionWithRevisions } from '../loop/views';
+import { requestFirstReading } from '../loop/handlers';
 import { page } from '../site/layout';
 import { operationsPage } from '../site/pages/operations';
 import { renderAnswer, usd } from '../site/ui';
@@ -32,7 +36,7 @@ import {
 
 const router = Router();
 
-function send(req: Request, res: Response, title: string, body: Html, extra: { sample?: string; scripts?: string[] } = {}) {
+function send(req: Request, res: Response, title: string, body: Html, extra: { sample?: string; scripts?: string[]; wide?: boolean } = {}) {
   res.type('html').send(page({ title, path: req.path, reviewer: reviewerOf(res), body, ...extra }));
 }
 
@@ -66,11 +70,16 @@ router.get('/artifacts/:id/file', async (req, res) => {
   res.setHeader('Content-Disposition', `inline; filename="${a.storedFile.key.split('/').pop()}"`);
   res.send(obj.body);
 });
-router.get('/questions', (req, res) => send(req, res, 'Questions', questionsPage()));
-router.get('/questions/:id', (req, res) => {
+router.get('/questions', async (req, res) => send(req, res, 'Questions', questionsPage(await loopQuestions().catch(() => []))));
+router.get('/questions/:id', async (req, res) => {
+  // Earlier questions live in the repository; questions in the loop live in the database (decision 0007)
   const body = questionPage(req.params.id);
-  if (!body) return notFound(req, res);
-  send(req, res, 'Question', body);
+  if (body) return send(req, res, 'Question', body);
+  const loop = await questionWithRevisions(req.params.id).catch(() => null);
+  if (loop) return send(req, res, loop.q.text.slice(0, 60), loopQuestionPage(loop.q, loop.revisions, { canEndorse: false }), { wide: true });
+  const seed = commons().seedQuestions.find((s) => s.id === req.params.id);
+  if (seed) return send(req, res, seed.text.slice(0, 60), loopQuestionPage({ id: seed.id, text: seed.text, origin: seed.origin, originDetail: 'seed', domains: seed.domains, status: 'open', seed: true }, [], { canEndorse: false }), { wide: true });
+  notFound(req, res);
 });
 router.get('/search', (req, res) => send(req, res, 'Search', searchPage(q(req.query.q).slice(0, 200))));
 router.get('/contribute', (req, res) => send(req, res, 'Contribute', contributePage()));
@@ -130,7 +139,15 @@ router.get('/export.tar.gz', async (_req, res) => {
 // The steward view: record mode and the sandbox wipe (CAP-REC-004, SRF-STW-003)
 router.get('/steward', stewardOnly, async (req, res) => {
   const wiped = q(req.query.wiped);
-  send(req, res, 'Steward', await stewardPage(wiped ? `The sandbox records were wiped (${wiped} deleted). The wipe is logged below.` : req.query.cancelled ? 'Nothing was wiped: the confirmation did not match.' : undefined));
+  const note = q(req.query.note).slice(0, 300);
+  send(req, res, 'Steward', await stewardPage(wiped ? `The sandbox records were wiped (${wiped} deleted). The wipe is logged below.` : req.query.cancelled ? 'Nothing was wiped: the confirmation did not match.' : note || undefined));
+});
+router.post('/steward/seed/:id', stewardOnly, async (req, res) => {
+  const id = String(req.params.id);
+  if (!commons().seedQuestions.some((s) => s.id === id)) return notFound(req, res);
+  const r = await requestFirstReading(id, reviewerOf(res)?.name ?? 'steward');
+  const notices = { started: `The first reading of ${id} is started. It takes a few minutes; follow it under Events on Operations.`, exists: `${id} already has a reading.`, pending: `${id} is already being worked on.` };
+  res.redirect(303, `/steward?note=${encodeURIComponent(notices[r])}`);
 });
 router.get('/steward/wipe', stewardOnly, async (req, res) => send(req, res, 'Wipe the sandbox records', await wipeConfirmPage()));
 router.post('/steward/wipe', stewardOnly, async (req, res) => {
@@ -138,6 +155,9 @@ router.post('/steward/wipe', stewardOnly, async (req, res) => {
   const deleted = await wipeSandbox(reviewerOf(res)?.name ?? 'steward');
   res.redirect(303, `/steward?wiped=${Object.values(deleted).reduce((s, n) => s + n, 0)}`);
 });
+
+router.get('/design', (req, res) =>
+  send(req, res, 'Design system', designPage(), { wide: true, sample: 'The question, reading, posts and checks on this page are samples written to show the design. No agent produced them.' }));
 
 router.get('/state',(req, res) => send(req, res, 'State of the commons', statePage()));
 router.get('/changelog', (req, res) => send(req, res, 'Changelog', changelogPage()));

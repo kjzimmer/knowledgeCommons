@@ -78,7 +78,7 @@ rationale: The switch to keep is a Governance entry in CHANGELOG.md, written by 
 parents: [P-02, P-03]
 verification: [T-REC-006]
 phase: now
-status: built
+status: verified
 origin: change brief 0.1, section 5
 decisions: []
 ```
@@ -93,7 +93,7 @@ rationale: Database records as plain files, readings, and artifact files the rig
 parents: [P-01]
 verification: [T-REC-007]
 phase: now
-status: built
+status: verified
 origin: change brief 0.1, sections 6 and 7
 decisions: ["0007"]
 ```
@@ -106,7 +106,7 @@ rationale: "Keeps the open question of how the whole commons is kept answerable:
 parents: [P-01]
 verification: [T-REC-007]
 phase: now
-status: built
+status: verified
 origin: Karl, 2026-11-23 (docs/STATUS.md, open question 2)
 decisions: ["0007"]
 ```

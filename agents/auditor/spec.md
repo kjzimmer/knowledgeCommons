@@ -2,7 +2,7 @@
 id: auditor
 name: Auditor
 kind: knowledge
-status: specified
+status: running
 summary: "The checker. Checks every contribution, from people and agents alike, against its sources' actual text, for integrity, reasoning, independence and self-reinforcement, before it counts."
 parents: [P-02, P-03, P-04, P-05, P-08]
 source: "Agent definitions 0.2, section 5.4; answers to change brief 0.1, B2 and C"

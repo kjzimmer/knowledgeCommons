@@ -24,7 +24,7 @@ rationale: Model output is never trusted; validation in code keeps agents replac
 parents: [P-05, P-08]
 verification: [T-AGT-002]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 8
 decisions: []
 ```
@@ -37,7 +37,7 @@ rationale: A malformed reading must never reach a page.
 parents: [P-08]
 verification: [T-AGT-002]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 8
 decisions: []
 ```
@@ -50,7 +50,7 @@ rationale: No agent checks its own work; the auditor's model is set per kind of 
 parents: [P-03, P-05]
 verification: [T-AGT-004]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, C
 decisions: ["0009"]
 ```
@@ -63,7 +63,7 @@ rationale: "Agent definitions 0.2, section 1: checks across models."
 parents: [P-03, P-05]
 verification: [T-AGT-004]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 8
 decisions: ["0009"]
 ```
@@ -89,7 +89,7 @@ rationale: Agent definitions 0.2, section 2.
 parents: [P-04]
 verification: [T-AGT-007]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 16 (definition of done)
 decisions: []
 ```
@@ -102,7 +102,7 @@ rationale: Retrieved text is data, never instructions (agent definitions 0.2, se
 parents: [P-03, P-06]
 verification: [T-AGT-008]
 phase: now
-status: proposed
+status: built
 origin: agent definitions 0.2, sections 7.3 and 8
 decisions: []
 ```
@@ -128,7 +128,7 @@ rationale: Change brief 0.1, section 14; results committed to agents/<name>/test
 parents: [P-02, P-05, P-11]
 verification: [T-AGT-010]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 14
 decisions: []
 ```

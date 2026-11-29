@@ -5,7 +5,7 @@
 # (answers to change brief 0.1, C). The test results decide whether these defaults stay.
 roles:
   audit:
-    status: not running yet (change brief 0.1, stage 3)
+    status: running
     provider: anthropic
     checks:
       # Work made by Sonnet (curator readings, Holon's dialog posts) is audited by Opus

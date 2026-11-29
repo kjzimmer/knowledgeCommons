@@ -1,9 +1,23 @@
 # 0005: UX framework and design system
 
-- **Status:** proposed
-- **Date:** 2026-11-27
+- **Status:** accepted as provisional, for the prototype
+- **Date:** 2026-11-27 (drafted); 2026-11-29 (accepted as provisional)
 - **Drafted by:** Claude Code (claude-opus-5-5), change brief 0.1, stage 1
-- **Decision:** not yet made (Karl decides)
+- **Decision:** option A, provisionally. Accepted by Karl Zimmer, 2026-11-29: we don't yet know enough about how the
+  functionality will play out to settle the design question, so the prototype keeps the cheapest approach to
+  change later (no front-end framework, one design system in CSS). **Revisit when Karl has a group of early adopters,
+  or when live text arrives, whichever comes first.** The stage 3 design pass is a quick look for Karl, not a
+  sign-off.
+
+**From Karl's review (2026-11-29; findings F16, F17):**
+- *Using the front-end technology to keep agents from scraping the site* was considered and set aside. Scraping is
+  controlled by access (sign-in, rate limits, robots rules, terms), not by how pages are built. Pages that are hard
+  for machines are also hard for assistive technology (P-10), and the commons' knowledge is meant to spread (P-01,
+  P-02). Which machine access the commons allows, and which goes through the API, is its own question (F16).
+- *A desktop website plus a separate mobile app* was considered and set aside for now. It would mean two codebases,
+  dependence on app stores, and work against P-10 (phone first). The plan is one responsive site: phone-first for
+  reading and dialog, wide layouts for stewards; an installable web app before any native app; revisit with early
+  adopters (F17).
 
 ## Question
 

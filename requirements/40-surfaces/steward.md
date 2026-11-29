@@ -11,7 +11,7 @@ rationale: Separation of powers; today the steward is Karl.
 parents: [P-03]
 verification: [T-STW-001]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 12
 decisions: []
 ```

@@ -154,7 +154,7 @@ rationale: Without it, artifact files cannot be stored and the nightly export is
 parents: [P-01, P-02]
 verification: [T-MON-012]
 phase: now
-status: built
+status: verified
 origin: Claude Code, stage 2 (decision 0010)
 decisions: ["0010"]
 ```

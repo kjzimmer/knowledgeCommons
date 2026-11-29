@@ -4,6 +4,14 @@ What happened in the commons, newest first. Each entry is tagged **Decision**, *
 **Incident** or **Governance**. This log does not list every commit: the full history is on the Changes page and
 in the repository. The current picture is in [STATE.md](STATE.md).
 
+## 2026-11-29
+
+- **Decision.** Decision 0005 accepted as provisional for the prototype. The site stays simple: plain pages and
+  one design system of its own. It will be revisited with a group of early adopters, or when live text arrives,
+  since how the functionality plays out is not yet known. Two directions were agreed in the review:
+  - The commons controls machine access through sign-in, limits and its API, not through how pages are built.
+  - It aims at one site that works well on phones and desktops, before any separate app.
+
 ## 2026-11-28
 
 - **Release (draft site).** Storage for the question loop:

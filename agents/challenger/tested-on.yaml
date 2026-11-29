@@ -1,0 +1,13 @@
+# Runs of this agent's test set (agents/challenger/tests/cases.yaml), by npm run harness -- challenger.
+# Costs are at list prices; runs made from a local copy are not in the app's call log.
+runs:
+  - date: 2026-11-29 17:55 UTC
+    instructions: challenger 0.1.0
+    model: claude-opus-5-5
+    cases:
+      - id: known-strong-objection
+        passed: true
+        failures: []
+        costUsd: 0.042
+    passed: 1 of 1
+    costUsd: 0.042

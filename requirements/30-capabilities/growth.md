@@ -170,7 +170,7 @@ rationale: About $20, outside the monthly shares (Stage 0 report, question 2).
 parents: [P-02]
 verification: [T-GRW-013]
 phase: now
-status: proposed
+status: built
 origin: Stage 0 report, question 2 (Karl, 2026-11-23)
 decisions: []
 ```

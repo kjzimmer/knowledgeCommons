@@ -2,7 +2,7 @@
 id: challenger
 name: Challenger
 kind: knowledge
-status: specified
+status: running
 summary: "The strongest opponent. Writes the strongest case against each point of a reading, and poses the questions a sharp critic of the living-systems view would ask."
 parents: [P-03, P-04, P-05, P-08]
 source: "Agent definitions 0.2, section 5.3"

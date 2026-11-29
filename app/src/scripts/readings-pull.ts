@@ -45,8 +45,9 @@ export function selectReadings(files: TarFile[], mode: string): Selected[] {
     const m = f.path.match(/^questions\/([^/]+)\/revisions\/(\d+)\.md$/);
     if (!m) continue;
     const head = f.content.toString('utf8').match(/^---\n([\s\S]*?)\n---/);
-    const h = (head ? parseYaml(head[1]) : {}) as { kind?: string; keptSeedReading?: boolean };
-    const eligible = mode === 'keep' ? h.kind === 'recorded' : h.keptSeedReading === true;
+    const h = (head ? parseYaml(head[1]) : {}) as { kind?: string; keptSeedReading?: boolean; audited?: boolean };
+    // Only readings that went through the auditor; in sandbox mode, only kept seed readings (answers B1)
+    const eligible = h.audited === true && (mode === 'keep' ? h.kind === 'recorded' : h.keptSeedReading === true);
     if (!eligible) continue;
     const list = byQuestion.get(m[1]) ?? [];
     list.push({ question: m[1], revision: Number(m[2]), content: f.content });

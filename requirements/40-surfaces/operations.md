@@ -62,7 +62,7 @@ rationale: P-01, a complete copy is always available.
 parents: [P-01]
 verification: [T-REC-007]
 phase: now
-status: built
+status: verified
 origin: Claude Code, stage 2 (decision 0007)
 decisions: ["0007"]
 ```

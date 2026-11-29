@@ -156,8 +156,12 @@ model ReadingRevision {
   /// What changed from the revision before, and why (empty for the first)
   changeNote         String        @default("")
   reason             String        @default("")
-  /// The event that triggered this revision
-  triggerEventId     String?
+  /// What the commons holds too little of, for the scout: [{ what, why, pointKey? }]
+  missing            Json          @default("[]")
+  /// New questions the curator proposes: [{ text, why }]
+  newQuestions       Json          @default("[]")
+  /// The event that triggered this revision (one revision per event: handlers check it first, SYS-EVT-004)
+  triggerEventId     String?       @unique
   revisesId          String?
   agent              String
   provider           String

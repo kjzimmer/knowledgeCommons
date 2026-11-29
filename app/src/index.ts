@@ -13,6 +13,9 @@ import { registerJob, startScheduler } from './ops/scheduler';
 import { startEventWorker } from './ops/events';
 import { exportJob } from './ops/export';
 import { noteRecordMode } from './ops/record-mode';
+import { dbConfigured } from './lib/db';
+// Registers the question loop's event handlers
+import { syncSeedQuestions } from './loop/handlers';
 
 const app = express();
 app.disable('x-powered-by');
@@ -49,6 +52,12 @@ app.listen(port, () => {
   registerJob(monitorJob());
   registerJob(exportJob());
   void noteRecordMode().catch((err) => console.error('[record-mode] could not record the mode:', err));
+  // The seed questions join the loop (no reading starts until a steward starts it)
+  if (dbConfigured()) {
+    void syncSeedQuestions(c.seedQuestions)
+      .then((n) => n && console.log(`[loop] ${n} seed question(s) added`))
+      .catch((err) => console.error('[loop] could not load the seed questions:', err));
+  }
   if (process.env.SCHEDULER !== 'off') {
     startScheduler();
     startEventWorker();

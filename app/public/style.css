@@ -1,5 +1,18 @@
-/* The commons' own look: plain and readable, deliberately not Abundance Architecture's. */
+/* The commons' own look: plain and readable, deliberately not Abundance Architecture's.
+   The design system (decision 0005, provisional): every colour, size and space comes from the tokens below; the
+   components are documented in requirements/20-system/design-system/README.md and shown on /design. */
 :root {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .8rem;
+  --space-4: 1.2rem;
+  --space-5: 2rem;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-pill: 999px;
+  --text-s: .85rem;
+  --text-xs: .78rem;
+  --tap: 44px; /* minimum touch target */
   --bg: #fbfaf7;
   --surface: #ffffff;
   --ink: #1d2321;
@@ -116,8 +129,9 @@ ul.sources li { margin-bottom: .5rem; }
   h1.claim { font-size: 1.35rem; }
 }
 
-button { font: inherit; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); border-radius: 6px; padding: .45rem 1rem; cursor: pointer; }
-button.secondary { background: transparent; color: var(--accent); }
+button, a.button { font: inherit; display: inline-flex; align-items: center; min-height: var(--tap); background: var(--accent); color: var(--bg); border: 1px solid var(--accent); border-radius: 6px; padding: .45rem 1rem; cursor: pointer; text-decoration: none; }
+button.secondary, a.button.secondary { background: transparent; color: var(--accent); }
+a.button:hover { text-decoration: none; filter: brightness(1.05); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 input, select, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .6rem; width: 100%; }
 label { display: block; margin: .5rem 0; font-size: .92rem; color: var(--ink-soft); }
@@ -173,3 +187,66 @@ details summary { cursor: pointer; }
 .doc th, .doc td { border-bottom: 1px solid var(--rule); padding: .35rem .5rem; text-align: left; vertical-align: top; }
 .positions li { margin-bottom: .8rem; }
 .q { background: var(--accent-soft); padding: .4rem .7rem; border-radius: 6px; }
+
+/* ─── Header: who you are (F4) ───────────────────────────────────────────────────────────────────────────── */
+.who .role { font-weight: 600; color: var(--ink-soft); }
+.who a { margin-left: var(--space-2); }
+
+/* ─── Question page (change brief 0.1, section 12) ─────────────────────────────────────────────────────── */
+.wrap.wide { max-width: 1200px; }
+.qpage { display: grid; gap: var(--space-4); }
+@media (min-width: 1000px) {
+  .qpage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .qpage .reading-panel { position: sticky; top: 7.5rem; max-height: calc(100vh - 8.5rem); overflow-y: auto; }
+}
+.question-text { font-size: 1.6rem; margin-bottom: var(--space-2); }
+.origin { font-size: var(--text-s); color: var(--muted); }
+
+details.reading-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); }
+details.reading-panel > summary { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); list-style: none; }
+details.reading-panel > summary::-webkit-details-marker { display: none; }
+details.reading-panel > summary::after { content: "Show"; font: 600 var(--text-s) var(--sans); color: var(--accent); }
+details.reading-panel[open] > summary::after { content: "Hide"; }
+.reading-summary { font-size: 1.02rem; }
+.working-draft { background: var(--ai-soft); color: var(--ink); border-left: 3px solid var(--ai); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s); font-size: .92rem; }
+.endorsed-note { font-size: var(--text-s); color: var(--muted); border-top: 1px solid var(--rule); padding-top: var(--space-2); margin-top: var(--space-4); }
+
+.point { border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-3) var(--space-3) var(--space-2); margin: var(--space-3) 0; background: var(--bg); }
+.point.st-settled { border-left-color: var(--ok); }
+.point.st-leaning { border-left-color: var(--accent); }
+.point.st-contested { border-left-color: var(--bad); }
+.point.st-unknown, .point.st-not-studied { border-left-color: var(--muted); }
+.point .claim-text { font-weight: 600; margin: 0 0 var(--space-1); }
+.point .rationale { margin: var(--space-1) 0; }
+.point details { margin: var(--space-2) 0; font-size: .94rem; }
+.point details > summary { color: var(--accent); min-height: var(--tap); display: flex; align-items: center; }
+.level-agents-reading { background: var(--ai-soft); color: var(--ai); border-color: transparent; }
+.level-audited { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.level-endorsed { background: var(--accent); color: var(--bg); border-color: transparent; }
+.level-failed { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.prov-summary { font-size: var(--text-xs); color: var(--muted); }
+.objection { border-left: 3px solid var(--warn); padding-left: var(--space-2); }
+.challenge { border-left: 3px solid var(--bad); padding-left: var(--space-2); }
+.audit-checks { list-style: none; padding: 0; margin: var(--space-1) 0; font-size: .9rem; }
+.audit-checks li { padding-left: var(--space-2); border-left: 3px solid var(--rule); margin: var(--space-1) 0; }
+.audit-checks li.pass { border-left-color: var(--ok); }
+.audit-checks li.fail { border-left-color: var(--bad); }
+
+.source-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-s); padding: var(--space-2); margin: var(--space-1) 0; background: var(--surface); font-size: .9rem; }
+.source-card .src-title { flex: 1 1 14rem; }
+.source-card .src-note { flex-basis: 100%; color: var(--muted); font-size: var(--text-xs); }
+
+.endorse { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.endorse button { min-height: var(--tap); padding: .25rem .7rem; font-size: .88rem; background: transparent; color: var(--accent); }
+
+.dialog .post { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-3); margin: var(--space-3) 0; }
+.dialog .post.agent { border-left: 4px solid var(--ai); }
+.dialog .post.reply { margin-left: var(--space-4); }
+.post .who-label { font-size: var(--text-s); font-weight: 600; margin: 0 0 var(--space-1); }
+.post.agent .who-label { color: var(--ai); }
+.post .when { font-weight: normal; color: var(--muted); }
+.post details.extraction { font-size: .9rem; border-top: 1px dashed var(--rule); margin-top: var(--space-2); padding-top: var(--space-1); }
+.empty-state { color: var(--muted); border: 1px dashed var(--rule); border-radius: var(--radius-m); padding: var(--space-4); text-align: center; }
+
+/* ─── Footer export (F15) ─────────────────────────────────────────────────────────────────────────────── */
+footer.site .export { margin: var(--space-2) 0; }

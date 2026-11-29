@@ -6,6 +6,7 @@ import { search, SearchHit } from '../../content/search';
 import { Entry } from '../../content/types';
 import { html, Html, text } from '../../lib/html';
 import { fileAccess } from '../../ops/artifact-files';
+import { LoopQuestionRow } from '../../loop/views';
 import {
   artifactLine, contributorName, entryCard, levelBadge, markdown, provenance, rightsBadge, statusBadge, topicName,
 } from '../ui';
@@ -104,17 +105,30 @@ ${passages.length ? html`<h2>Full text, by passage</h2>${passages.map((p) => htm
 ${citing.length ? html`<ul class="cards">${citing.map(entryCard)}</ul>` : html`<p class="muted">None yet. The curator drafts entries from new artifacts.</p>`}`;
 }
 
-export function questionsPage(): Html {
+/** A loop question's line in the list: how far its reading has got */
+function loopItem(r: LoopQuestionRow): Html {
+  const state = r.inProgress
+    ? html`<span class="badge level-agents-reading">Being drafted, challenged or audited</span>`
+    : r.revisions === 0
+      ? html`<span class="badge">No reading yet</span>`
+      : html`<span class="badge ${r.audited === r.points ? 'level-audited' : 'level-agents-reading'}">${r.audited} of ${r.points} points audited</span>`;
+  return html`<li class="card"><a class="card-title" href="/questions/${r.id}">${r.text}</a><div class="meta">${state} <span class="badge${r.origin === 'challenge' ? ' warn' : ''}">${r.origin === 'challenge' ? 'Challenge question' : r.seed ? 'Seed question' : r.origin}</span></div></li>`;
+}
+
+export function questionsPage(loop: LoopQuestionRow[] = []): Html {
   const c = commons();
-  const qs = [...c.questions.values()];
+  const qs = [...c.questions.values()].filter((q) => q.status !== 'retired');
+  const seeds = loop.length ? loop : c.seedQuestions.map((s): LoopQuestionRow => ({ id: s.id, text: s.text, origin: s.origin, seed: true, revisions: 0, points: 0, audited: 0, inProgress: false }));
   const group = (kind: string) => qs.filter((q) => q.kind === kind);
   const item = (q: (typeof qs)[number]) => html`<li class="card"><a class="card-title" href="/questions/${q.id}">${q.question}</a>
   <div class="meta"><span class="badge">${q.status}</span> ${q.positions.length ? html`<span class="badge">${q.positions.length} positions</span>` : html`<span class="badge">No positions yet</span>`}${q.sample ? html` <span class="badge sample">Sample positions</span>` : ''}</div></li>`;
   return html`
-<h1>Open questions</h1>
-<p class="lede">Questions the commons is holding, with their positions and what they turn on. Questions also come from gaps Holon reports, from sources, and from discussions on host sites.</p>
-<h2>About what we know</h2>
-<ul class="cards">${group('knowledge').map(item)}</ul>
+<h1>Questions</h1>
+<p class="lede">The commons organizes what it knows around questions. Each gets a reading from the curator (an AI agent), which the challenger tests and the auditor checks against its sources before it counts as audited.</p>
+<h2>In the question loop</h2>
+<p class="muted">Fifteen seed questions start the loop: ten on the subject and five that challenge the living-systems view. Questions the agents propose join them as they come.</p>
+<ul class="cards">${seeds.map(loopItem)}</ul>
+${group('knowledge').length ? html`<h2>Earlier questions from the concept demo</h2><ul class="cards">${group('knowledge').map(item)}</ul>` : ''}
 <h2>About the commons itself</h2>
 <ul class="cards">${group('about-the-commons').map(item)}</ul>`;
 }
@@ -123,8 +137,10 @@ export function questionPage(id: string): Html | null {
   const c = commons();
   const q = c.questions.get(id);
   if (!q) return null;
+  const replacement = q.replacedBy ? c.seedQuestions.find((s) => s.id === q.replacedBy) : undefined;
   return html`
 <p class="crumbs"><a href="/questions">Questions</a></p>
+${replacement ? html`<p class="notice"><strong>This sample question is retired.</strong> It is replaced by the seed question <a href="/questions/${replacement.id}">${replacement.text}</a>, whose reading draws on what was here.</p>` : ''}
 <h1 class="claim">${q.question}</h1>
 <div class="meta"><span class="badge">${q.status}</span>${q.sample ? html` <span class="badge sample">Sample positions, drafted for the demo</span>` : ''}</div>
 <p class="prov">Seeded ${q.seeded} by ${contributorName(q.contributor)}.</p>

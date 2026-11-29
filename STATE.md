@@ -29,8 +29,8 @@ same public interface as any other site.
 text; the rest were drafted from a model's knowledge and say so. The only full text the commons holds is its own
 definition.
 
-**Holon is currently offline.** A security incident at the hosting provider in October led to every provider key
-being revoked; a new key is being created.
+**Holon is back online** (since 27 November), with a new key after a security incident at the hosting provider in
+October revoked every provider key.
 
 ## Agents and models
 
@@ -38,7 +38,7 @@ Every agent has a public specification (`agents/<name>/spec.md`, shown at `/agen
 
 | Agent | Role | Model | Running |
 |---|---|---|---|
-| Holon | Answers questions under the state-of-knowledge standard | Claude Sonnet 5.5 | Yes (ask mode), once its key is replaced |
+| Holon | Answers questions under the state-of-knowledge standard | Claude Sonnet 5.5 | Yes (ask mode) |
 | Curator | Drafts and revises readings | Claude Sonnet 5.5 | Not yet |
 | Challenger | Writes the strongest case against each point | Claude Opus 5.5 | Not yet |
 | Auditor | Checks work against its sources | Opus for Sonnet's work, Sonnet for Opus's, Haiku for mechanical checks | Not yet |
@@ -85,7 +85,7 @@ Status of the work:
 - **Stage 1, foundations (done, 27 Nov):** requirements (`requirements/`: 11 principles, 134 requirements for
   this slice, each with its tests, all proposed); eight decision records for Karl to decide (`decisions/`); agent
   specifications for all thirteen agents; the monitor with its Operations page; the budget shares.
-- **Stage 2, storage (built 28 Nov, being tested):** sandbox record mode with a banner and a steward wipe; the
+- **Stage 2, storage (done, tested 29 Nov):** sandbox record mode with a banner and a steward wipe; the
   question record in the database; events handled reliably and kept with their results; a full export of
   everything publishable (`/export.tar.gz`, and nightly); artifact files in an object store, readable according to
   their rights.

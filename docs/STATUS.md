@@ -2,6 +2,49 @@
 
 ## Resume here
 
+### Stage 3 in progress (2026-11-29, later the same day)
+
+- **Built, not yet committed or deployed** (waiting for Karl's go-ahead to deploy):
+  - Design-system first pass (decision 0005 accepted as provisional): tokens and question-page components in
+    `style.css`, `/design` sample page, plain role label and Steward link in the header (F4), export as buttons on
+    Operations and in the footer (F15). L2 `requirements/20-system/design-system/README.md`.
+  - Agents: curator 0.2.0, challenger 0.1.0, auditor 0.2.0 instructions (common structure); `agents/*/config.yaml`
+    roles marked running. Agent runner (`app/src/agents/run.ts`) and validated output formats (`schemas.ts`).
+  - Test sets and harness: `npm run harness`; first runs all passed (curator 3/3, challenger 1/1, auditor 4/4,
+    $0.23), recorded in each `tested-on.yaml`.
+  - The loop on events (`app/src/loop/handlers.ts`), the material builder, seed questions
+    (`growth/seed-questions.yaml`, loaded into the database at start-up, never started automatically), sample
+    questions `polycrisis-useful` and `polycentric-global` retired with pointers to Q6 and Q5.
+  - Question pages from the database (`/questions`, `/questions/<id>`), and on `/steward` the seed questions with
+    "Draft the first reading" for each.
+  - Migration `20261129000000_reading_missing_and_questions`. `npm test`: 24 pass. Findings F18 to F22.
+- **Next:** deploy; Karl starts Q6's first reading from `/steward`; check the events on Operations and the reading
+  on `/questions/q6-polycrisis`; test the wipe (T-REC-004). Then the scout (with F21), then the other seed questions.
+- **Asked of Karl:** whether to set up Playwright for Claude Code to verify pages itself (locally, and on the draft
+  site with his steward link, read-only steps only).
+
+### Next session, start here (written 2026-11-29)
+
+- **Where we are:** change brief 0.1, stages 0, 1 and 2 are done, deployed and tested on the draft site (last
+  deploy `56c8353`). All keys and variables are set on `livingSystems` (Anthropic + expiry, Resend, R2). 144 L3
+  requirements (32 verified), 108 tests (26 passing), findings F1 to F15.
+- **Waiting for Karl, asked at the end of the last session:**
+  1. Go-ahead for **stage 3**.
+  2. Accept **decision 0005** (design system) as recommended? Stage 3 starts with its first pass.
+- **Stage 3, in order:**
+  1. Design-system first pass as a sample page for Karl to review on a phone, folding in F4 and F15 (plain
+     steward label, Steward link in the header, actions as buttons).
+  2. Curator, challenger and auditor instructions and test sets (about $1 to 2 for the test runs).
+  3. The scout acquiring Q6's works into R2 where rights allow.
+  4. Q6 (polycrisis) through curator, challenger and auditor, on the seeding allowance, shown on a real question
+     page. Then test the sandbox wipe (T-REC-004).
+- **Uncommitted locally** (safe to leave; commit with the first stage 3 commit): stage 2 test results in
+  `tests/acceptance.yaml` and requirement statuses, findings F13 to F15, this file.
+- **Before changing anything:** `npm run content:check`, `npm run trace:check`, `npm test`, `npm run typecheck`.
+  Don't commit or push without Karl's word (pushing deploys). Findings go to
+  `docs/reviews/findings-change-brief-0.1.md`, not into the code. Don't build F1 (Holon always answers) until Karl
+  brings back its second review.
+
 ### Change brief 0.1: the question loop (2026-11-23)
 
 Karl's change brief 0.1 and its design documents are in `docs/incoming/changeBrief_v0_1/`. Karl's answers to my
@@ -15,7 +58,7 @@ order of work: one seed question end to end right after the foundations).
   stays with the governance questions.
 - **Karl will create the keys as work proceeds:** a new `ANTHROPIC_API_KEY` (plus `ANTHROPIC_KEY_EXPIRES`) and a
   Resend key for the monitor; also the R2 bucket and its credentials as Railway variables on `livingSystems`.
-- **Stage 1 (foundations) is built, 2026-11-27.** Waiting for Karl's go-ahead for stage 2.
+- **Stage 1 (foundations) was built 2026-11-27** and deployed (`e155b42`).
   - `requirements/`: the standard (`00-standard.md`, with the record format in section 9), principles P-01 to P-11,
     L2 stubs, and 134 L3 requirements for this slice in EARS form. `tests/acceptance.yaml` holds 100 L4 tests:
     9 automated ones pass (`npm test`), and 7 manual ones carried over from the demo pass. `npm run trace:check`
@@ -30,9 +73,11 @@ order of work: one seed question end to end right after the foundations).
     Results are on `/operations`, where a steward can also run the checks now. Email goes through Resend.
   - Budget shares are in `growth/budget.yaml` and `app/src/ops/budget.ts`, shown live on `/growth`.
   - `CLAUDE.md`, `STRUCTURE.md` and `.env.example` are updated, including the new knowledge rule (decision 0007).
-- **Karl to set on `livingSystems`:** `ANTHROPIC_API_KEY` + `ANTHROPIC_KEY_EXPIRES` (YYYY-MM-DD), `RESEND_API_KEY`
-  + `MONITOR_ALERT_TO` + `MONITOR_ALERT_FROM` (an `@abundancearchitecture.world` address; see below). Until
-  they're set, the monitor shows failures (key, model) and a warning (alerts) on `/operations`.
+- **Variables set on `livingSystems` (Karl, 2026-11-27/28):** `ANTHROPIC_API_KEY` + `ANTHROPIC_KEY_EXPIRES`
+  (a 30-day key: renew it and the date together; F8), `RESEND_API_KEY` + `MONITOR_ALERT_TO` + `MONITOR_ALERT_FROM`
+  (an `@abundancearchitecture.world` address; see below), and `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (`living-systems-knowledge-commons`, private, bucket-scoped Object Read &
+  Write token).
 - **Gap found in testing, pending a second review (Karl, 2026-11-27):** Holon, asked "Who is Elinor Ostrom?",
   said the biography was missing instead of answering. Karl's direction: Holon always answers (labelled "Not from
   the commons"), and the sources it relied on become scout tasks. Logged as proposed requirements CAP-ASK-007..009
@@ -50,7 +95,7 @@ order of work: one seed question end to end right after the foundations).
 - **Stage 1 tested on the live site (Karl, 2026-11-28):** scheduled and on-demand checks, the model check and the
   alert email all work (T-MON-001, T-MON-003, T-MON-007-live passing). 17 built requirements whose tests all pass
   are now `verified`.
-- **Findings go to `docs/reviews/findings-change-brief-0.1.md`** (F1 to F8 so far). Karl's direction
+- **Findings go to `docs/reviews/findings-change-brief-0.1.md`** (F1 to F15 so far). Karl's direction
   (2026-11-28): track everything, change nothing now, finish and test this version, then forward all findings into
   the next major revision. Add new findings there as they come up; don't build them.
 - **Stop-or-continue rule (Karl, 2026-11-28; F11):** if a finding means continuing would build on something now
@@ -59,8 +104,11 @@ order of work: one seed question end to end right after the foundations).
 - **Decisions:** 0006 (as revised after Karl's review: four reliability rules, scaling path, remaining gaps;
   F10) and 0007 accepted, 2026-11-28. Stage 2 builds the event table and worker on 0006. Still proposed: 0001 to
   0005 and 0010.
-- **Stage 2 (storage) is built, 2026-11-28; not yet committed or deployed.** Waiting for Karl's go-ahead to deploy
-  and test it on the draft site.
+- **Stage 2 (storage) is deployed (`56c8353`) and tested, 2026-11-29.** Karl confirmed: the banner, the test
+  event handled, the event-queue and object-store checks ok (after rerunning the checks: F14), the export
+  downloaded and verified with `readings:pull`, the nightly export stored in R2, the record mode logged on
+  `/steward`. Still to test: the wipe (T-REC-004), once stage 3 makes sandbox records. Findings F12 to F15 logged.
+  Test results not yet committed (they go with the first stage 3 commit).
   - L2 standards written: `requirements/20-system/data-model.md` (SYS-DATA-001..005, every record of the question
     loop) and `events.md` (SYS-EVT-001..008, decision 0006's rules).
   - Schema: 16 new tables (question record, participants, disclosures, follows, notices, events, steward
@@ -79,10 +127,6 @@ order of work: one seed question end to end right after the foundations).
     artifact field is `storedFile` (not `file`, already used); decision 0010 updated. **Needs Karl's bucket and the
     four `R2_*` variables**; until then the monitor warns and the nightly export is built but not stored.
   - `npm test`: 19 automated tests pass; trace check passes (144 L3, 13 L2, 108 tests).
-- **To test after the deploy (Karl):** banner on every page; `/steward` shows "Record mode first recorded:
-  sandbox"; Operations > "Send a test event" shows done within seconds (T-EVT-001); download `/export.tar.gz` and
-  run `npm run readings:pull -- --file <it>` (T-REC-007); the object-store warning (T-MON-012). The wipe (T-REC-004)
-  waits for sandbox records (stage 3).
 - **Next, stage 3:** the design-system first pass (decision 0005) for Karl to review, then Q6 (polycrisis) end to
   end: curator, challenger and auditor instructions and harnesses, the scout for Q6's works, the question page.
 

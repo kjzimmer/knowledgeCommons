@@ -13,7 +13,7 @@ rationale: The question is the unit the commons organizes knowledge around; its 
 parents: [P-01, P-02]
 verification: [T-QR-001]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: ["0007"]
 ```
@@ -26,7 +26,7 @@ rationale: Agent definitions 0.2, section 2. Challenge questions against the liv
 parents: [P-02, P-04]
 verification: [T-QR-001]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: []
 ```
@@ -39,7 +39,7 @@ rationale: A question's answer usually holds several claims, each with its own s
 parents: [P-04, P-07]
 verification: [T-QR-003]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: ["0007"]
 ```
@@ -52,7 +52,7 @@ rationale: The state-of-knowledge standard requires saying what is not known.
 parents: [P-04]
 verification: [T-QR-003]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: []
 ```
@@ -65,7 +65,7 @@ rationale: Provenance and independence are what the auditor checks.
 parents: [P-02, P-08]
 verification: [T-QR-003]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: []
 ```
@@ -78,7 +78,7 @@ rationale: Every revision's history is public; a revision must be reproducible a
 parents: [P-01, P-02, P-05]
 verification: [T-QR-006]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 6
 decisions: ["0007"]
 ```
@@ -91,7 +91,7 @@ rationale: "The 32 seeded entries are AI-drafted and unreviewed: material, not e
 parents: [P-04]
 verification: [T-QR-007]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B5
 decisions: []
 ```
@@ -104,7 +104,7 @@ rationale: The eight governance questions (name, licence, charter, budget, statu
 parents: [P-03]
 verification: [T-QR-008]
 phase: now
-status: proposed
+status: built
 origin: answers to change brief 0.1, B5
 decisions: []
 ```
@@ -117,7 +117,7 @@ rationale: polycrisis-useful and polycentric-global merge into Q6 and Q5; old li
 parents: [P-04]
 verification: [T-QR-009]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B5
 decisions: []
 ```
@@ -132,7 +132,7 @@ rationale: Every question starts with an agent's reading (agent definitions 0.2,
 parents: [P-07, P-09]
 verification: [T-QR-010]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: ["0006"]
 ```
@@ -145,7 +145,7 @@ rationale: The auditor checks the reading and the challenge together.
 parents: [P-03, P-08]
 verification: [T-QR-010]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: ["0006"]
 ```
@@ -158,7 +158,7 @@ rationale: Nothing knowledge-changing counts without its audit.
 parents: [P-08]
 verification: [T-QR-010]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: ["0006"]
 ```
@@ -171,7 +171,7 @@ rationale: Agents can reach "audited" without people; provenance is shown beside
 parents: [P-04, P-08]
 verification: [T-QR-013]
 phase: now
-status: proposed
+status: built
 origin: answers to change brief 0.1, B2
 decisions: []
 ```
@@ -184,7 +184,7 @@ rationale: A failed check marks a contribution; it does not delete it.
 parents: [P-02, P-04]
 verification: [T-QR-014]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: []
 ```
@@ -197,7 +197,7 @@ rationale: Agent definitions 0.2, section 3, step 4.
 parents: [P-08]
 verification: [T-QR-014]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: []
 ```
@@ -210,7 +210,7 @@ rationale: Most seed works are not held in full text; the label must say how far
 parents: [P-04, P-08]
 verification: [T-QR-016]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B2
 decisions: []
 ```
@@ -223,7 +223,7 @@ rationale: "For example \"Audited · provenance: 1 of 3 sources verified\" (answ
 parents: [P-04]
 verification: [T-QR-016]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B2
 decisions: []
 ```
@@ -236,7 +236,7 @@ rationale: Honest labels (answers B2).
 parents: [P-04]
 verification: [T-QR-016]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B2
 decisions: []
 ```
@@ -251,7 +251,7 @@ rationale: A revision is untested until checked.
 parents: [P-04, P-08]
 verification: [T-QR-019]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: []
 ```
@@ -277,7 +277,7 @@ rationale: The rule for "people whose positions differ" still needs design, and 
 parents: [P-04]
 verification: [T-QR-021]
 phase: now
-status: proposed
+status: verified
 origin: answers to change brief 0.1, B3
 decisions: []
 ```
@@ -290,7 +290,7 @@ rationale: Working drafts are visible during dialogs before the challenger and a
 parents: [P-04, P-08]
 verification: [T-QR-022]
 phase: now
-status: proposed
+status: verified
 origin: change brief 0.1, section 6
 decisions: []
 ```
@@ -422,7 +422,7 @@ rationale: Agent definitions 0.2, section 3, step 10.
 parents: [P-02, P-04]
 verification: [T-QR-032]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 11
 decisions: []
 ```
@@ -435,7 +435,7 @@ rationale: Seed questions test the loop on the subject and against challenges fr
 parents: [P-07, P-08]
 verification: [T-QR-033]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, sections 1 and 16
 decisions: []
 ```

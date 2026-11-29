@@ -86,7 +86,8 @@ ${recentEvents.length
 ${isSteward ? html`<form method="post" action="/operations/test-event" class="actions"><button type="submit" class="secondary">Send a test event</button> <span class="muted">Checks the worker end to end: the event should show as done within a few seconds.</span></form>` : ''}
 
 <h2>The full export</h2>
-<p>Everything the commons holds in its database and object store that may be published, as plain files with a manifest of checksums, the schema version and the code version (<a href="https://github.com/kjzimmer/knowledgeCommons/blob/feat/concept-demo/decisions/0007-live-store.md" rel="noopener" target="_blank">decision 0007</a>). Built nightly, and on request: <a href="/export.tar.gz">download the export now</a>. Together with the repository, it is the whole commons.</p>
+<p>Everything the commons holds in its database and object store that may be published, as plain files with a manifest of checksums, the schema version and the code version (<a href="https://github.com/kjzimmer/knowledgeCommons/blob/feat/concept-demo/decisions/0007-live-store.md" rel="noopener" target="_blank">decision 0007</a>). Built nightly, and on request. Together with the repository, it is the whole commons.</p>
+<p><a class="button" href="/export.tar.gz">Download the export now</a></p>
 
 <h2>History</h2>
 ${runs.length

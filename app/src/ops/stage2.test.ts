@@ -126,12 +126,15 @@ test('T-QR-016 (part): provenance is summarized beside the level, and each sourc
 
 test('T-REC-009: the readings command picks first audited seed readings in sandbox mode, the latest recorded in keep mode', () => {
   const q = { id: 'q6', text: 'Is polycrisis useful?', seed: true };
+  const audited = { audits: [{}] };
   const files = [
+    // Revision 1 of q6 is kept but was never audited (it does not count); revision 2 is kept and audited
     { path: 'questions/q6/revisions/001.md', content: Buffer.from(revisionMarkdown(q, revision({ number: 1, sandbox: false }))) },
-    { path: 'questions/q6/revisions/002.md', content: Buffer.from(revisionMarkdown(q, revision({ number: 2, sandbox: true }))) },
-    { path: 'questions/q6/revisions/003.md', content: Buffer.from(revisionMarkdown(q, revision({ number: 3, sandbox: true, kind: 'working-draft' }))) },
-    { path: 'questions/other/revisions/001.md', content: Buffer.from(revisionMarkdown({ id: 'other', text: 'x', seed: false }, revision({ sandbox: true }))) },
+    { path: 'questions/q6/revisions/002.md', content: Buffer.from(revisionMarkdown(q, { ...revision({ number: 2, sandbox: false }), ...audited })) },
+    { path: 'questions/q6/revisions/003.md', content: Buffer.from(revisionMarkdown(q, { ...revision({ number: 3, sandbox: true }), ...audited })) },
+    { path: 'questions/q6/revisions/004.md', content: Buffer.from(revisionMarkdown(q, revision({ number: 4, sandbox: true, kind: 'working-draft' }))) },
+    { path: 'questions/other/revisions/001.md', content: Buffer.from(revisionMarkdown({ id: 'other', text: 'x', seed: false }, { ...revision({ sandbox: true }), ...audited })) },
   ];
-  assert.deepEqual(selectReadings(files, 'sandbox').map((s) => `${s.question}#${s.revision}`), ['q6#1']);
-  assert.deepEqual(selectReadings(files, 'keep').map((s) => `${s.question}#${s.revision}`).sort(), ['other#1', 'q6#2']);
+  assert.deepEqual(selectReadings(files, 'sandbox').map((s) => `${s.question}#${s.revision}`), ['q6#2']);
+  assert.deepEqual(selectReadings(files, 'keep').map((s) => `${s.question}#${s.revision}`).sort(), ['other#1', 'q6#3']);
 });

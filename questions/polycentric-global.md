@@ -1,7 +1,8 @@
 ---
 id: polycentric-global
 question: Can polycentric governance work for global commons such as the climate?
-status: open
+status: retired
+replacedBy: q5-polycentric
 kind: knowledge
 sample: true
 positions:

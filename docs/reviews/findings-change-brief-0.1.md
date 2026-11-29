@@ -20,6 +20,15 @@ found, what is proposed, and its status. Nothing here is being built unless mark
 | F11 | A rule for discoveries that should stop a version | Review of decision 0006 | Adopted as a working rule |
 | F12 | Small corrections made while building stage 2 | Stage 2 build | Done; listed for the record |
 | F13 | The monitor checks only that R2 is configured, not that it answers; R2 token expiry is not tracked | Setting up R2 | Proposed |
+| F14 | After a deploy, the Operations page shows the last run of the old code's checks | Stage 2 testing | Proposed |
+| F15 | The export download and the steward page are hard to find | Stage 2 testing | Proposed; for the design-system pass |
+| F16 | Which machine access the commons allows, and what goes through the API | Review of decision 0005 | For a decision before the site is public |
+| F17 | One responsive site, phone and desktop, before any native app | Review of decision 0005 | Agreed direction; revisit with early adopters |
+| F18 | The scout comes after Q6's first reading, not before | Stage 3 build | Order changed within the stage; continue |
+| F19 | New questions agents propose are created but not started | Stage 3 build | Built this way; rule for the next revision |
+| F20 | A failed audit gets one automatic revision, then waits for a person | Stage 3 build | Built this way; rule for the next revision |
+| F21 | Agents can only check text the commons holds as text; acquired PDFs need text extraction | Stage 3 build | For the scout (next in stage 3) |
+| F22 | Test-harness runs from a local copy are not in the app's call log | Stage 3 build | Proposed |
 
 ## F12 · Corrections made while building stage 2
 
@@ -204,3 +213,97 @@ can be given an expiry that nothing tracks, unlike the Anthropic key (`ANTHROPIC
 **Proposed.** The check writes, reads and deletes a small test object (`ops/monitor-check.txt`), so it fails when
 the store does not answer; and an optional `R2_TOKEN_EXPIRES` checked like the Anthropic key's expiry. More
 generally (with F6): one list of every key the commons depends on, with its expiry, checked by the monitor.
+
+## F14 · Checks after a deploy
+
+**Found** (stage 2 testing, 2026-11-28). After the stage 2 deploy, the new checks (event queue, object store) were
+not on `/operations`: the page shows the latest stored run, and the scheduler does not run the monitor at start-up
+when its last run is less than six hours old, so the latest run was made by the previous version's code.
+
+**Proposed.** Run the monitor once at start-up when the code has changed since its last run (store the commit,
+`RAILWAY_GIT_COMMIT_SHA`, with each run), and show on the page which code version made the results shown. That also
+makes every deploy end with a full check, alerting if the new version broke something.
+
+## F15 · Finding the export and the steward view
+
+**Found** (stage 2 testing, 2026-11-28). Karl could not find "download the export now" on `/operations`: it is a
+few words at the end of a paragraph, below the events table. The steward view (`/steward`) is linked from nowhere
+but the Operations page text.
+
+**Proposed** (for the design-system first pass, decision 0005): actions as buttons, not inline links; a "Steward"
+link in the header for stewards (with F4's plain role label); the export offered as a button on Operations and in
+the footer, since a complete copy is meant to be easy to take (P-01).
+
+## F16 · Machine access: scraping and the API
+
+**Karl's question (2026-11-29):** should the site's front-end technology keep agents from scanning and scraping
+it, so that the commons controls what agents see and the API is the way machines use the commons?
+
+**Assessment** (agreed with Karl). The goal of making the API the main way machines use the commons is sound. The
+means is not: front-end technology does not stop scraping (agents drive real browsers), and pages that are hard for
+machines are hard for assistive technology (P-10). Three kinds of thing need different rules:
+
+- **Knowledge** (readings, artifacts, entries): meant to spread (P-01, P-02); reading it costs almost nothing; the
+  full export already offers all of it.
+- **AI work** (asking Holon, make mode): costs money; metered through the keyed API and fair-use limits.
+- **Private data** (emails, private sessions): behind sign-in, never shown.
+
+**For the next revision:** a decision record on machine access before the site goes public: robots rules (today
+everything is disallowed and `noindex`), rate limits for anonymous reading, terms of use for automated access, a
+documented read API (and perhaps an `llms.txt`) as the preferred path for agents, and how AI work stays metered.
+
+## F17 · One responsive site, before any native app
+
+**Karl's question (2026-11-29):** make the site work well on desktop and on phones, or focus the website on
+desktop and build a separate mobile app?
+
+**Assessment** (agreed with Karl). One responsive site: phone-first for participants (reading, dialog, endorsing),
+wide layouts for stewards (the reading beside the thread, operations, review). A separate native app would double
+the work, make the commons depend on app stores (against its independence, as with AI providers), and change P-10.
+An installable web app (home-screen icon, notifications) covers most of what an app would add. Revisit with early
+adopters; a native app stays possible if a real need appears (offline use, device features).
+
+## F18 · The scout after Q6's first reading
+
+**Found** (stage 3 build, 2026-11-29). The brief puts seed acquisition before the first readings. Q6 draws on two
+works: Lawrence, Janzwood and Homer-Dixon (2022), with no open licence stated, and Morin and Kern (1999), a book in
+copyright. The scout would record both as citation only, so Q6's first reading would be the same either way.
+Running Q6 first tests the loop sooner; the scout then answers the reading's "missing" notes, its other job.
+Karl's order (answers C) asks for one seed question end to end first, which this keeps. **Continue** (F11).
+
+## F19 · New questions proposed by agents
+
+**Found.** The brief: new questions from the curator's extraction or the challenger "enter as questions with their
+origin" (CAP-QR-032), and every new question gets a first reading (CAP-QR-010). Together they would let each reading
+start more readings without limit: a cost with no ceiling but the budget shares.
+
+**Built.** Proposed questions are created with their origin (`mined` or `challenge`) and shown in the list, but a
+steward starts each first reading. **For the next revision:** a rule for when proposed questions start on their own
+(for example within a per-day number, or once a person or a second agent confirms they are worth the cost).
+
+## F20 · Failed audits and automatic revision
+
+**Found.** The brief: a failed check leads the curator to revise (CAP-QR-015), and every revision goes through the
+challenger and the auditor again. With thin material, a reading may never pass, and the loop would repeat.
+
+**Built.** One automatic revision after a failed audit (`MAX_AUTO_REVISIONS = 1`); after that the failed checks stay
+visible on the reading and nothing more runs until a person or new material prompts it. **For the next revision:**
+the rule itself (how many, and whether a failure on thin material should prompt the scout instead of the curator).
+
+## F21 · Checking against stored files
+
+**Found.** The auditor can verify provenance only against text it is given. The commons' repository texts are
+Markdown; files the scout stores in R2 will often be PDFs, and the app has no PDF text extraction yet.
+
+**Proposed** (with the scout): store a text version beside each acquired file (from the publisher's HTML or a PDF
+text extraction), with its source and method recorded, and give agents that text. Until then, provenance for
+acquired PDFs is at best "abstract or metadata only".
+
+## F22 · Harness costs in the call log
+
+**Found.** `npm run harness` runs from a local copy with the production key (`railway run`), where the database is
+unreachable, so its model calls are recorded in `agents/<name>/tested-on.yaml` but not in the app's call log or on
+the Costs page ($0.23 for the first runs on 2026-11-29).
+
+**Proposed.** Run harnesses on the server (a steward button on an agent's page, as a job) so every call is logged in
+one place (P-02); or have the local harness post its usage to the app.

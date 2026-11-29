@@ -89,7 +89,21 @@ export interface Question {
   notes?: string;
   contributor: string;
   seeded: string;
+  /** A retired sample question names the seed question that replaces it (CAP-QR-009) */
+  replacedBy?: string;
   file: string;
+}
+
+/** A seed question (growth/seed-questions.yaml), loaded into the question loop */
+export interface SeedQuestion {
+  id: string;
+  text: string;
+  /** karl | challenge */
+  origin: 'karl' | 'challenge';
+  domains: string[];
+  drawsOn: { citation: string; artifact?: string }[];
+  /** The sample question it replaces */
+  replaces?: string;
 }
 
 /** One agent's folder, `agents/<id>/`, laid out as the development standard (section 5) sets */
@@ -131,6 +145,7 @@ export interface CommonsContent {
   artifacts: Map<string, Artifact>;
   entries: Map<string, Entry>;
   questions: Map<string, Question>;
+  seedQuestions: SeedQuestion[];
   agents: Map<string, Agent>;
   contributors: Map<string, Contributor>;
   passages: Passage[];

@@ -1,0 +1,84 @@
+# The seed questions (Commons_SeedQuestions_v0_1, used as written: answers to change brief 0.1, A1).
+# Each starts with an agent's reading. The app loads these as questions with origin "karl" (posed by Karl) or
+# "challenge" (a challenge to the living-systems view); they are not sandbox records and survive a wipe.
+# drawsOn: works from the seed list the scout acquires first; `artifact` where the commons already has it.
+# Citations are unchecked. "to find" marks works the seed list lacks.
+# The first to go through the loop is Q6 (Stage 0 report, question 3; Karl, 2026-11-23).
+questions:
+  - id: q1-complex-vs-complicated
+    text: What distinguishes a complex adaptive system from a merely complicated one, and why does the difference matter for intervening in it?
+    origin: karl
+    domains: [living-systems]
+    drawsOn: [{ citation: "Holland 1995" }, { citation: "Mitchell 2009" }, { citation: "Snowden and Boone 2007", artifact: snowden-boone-2007 }]
+  - id: q2-reductionism
+    text: Where does reductionism succeed in explaining living systems, and where does it fall short?
+    origin: karl
+    domains: [lenses, living-systems]
+    drawsOn: [{ citation: "Simon 1962", artifact: simon-1962 }, { citation: "Anderson 1972", artifact: anderson-1972 }]
+  - id: q3-resilience
+    text: What makes a social-ecological system resilient, and can resilience be measured?
+    origin: karl
+    domains: [living-systems]
+    drawsOn: [{ citation: "Holling 1973", artifact: holling-1973 }, { citation: "Walker et al. 2004", artifact: walker-2004 }]
+  - id: q4-commons-governance
+    text: Under what conditions do communities govern shared resources sustainably without either privatization or state control?
+    origin: karl
+    domains: [societies, flourishing]
+    drawsOn: [{ citation: "Ostrom 1990", artifact: ostrom-1990 }, { citation: "Ostrom 2010" }]
+  - id: q5-polycentric
+    text: Does polycentric governance handle complex problems better than centralized governance, and at what scales?
+    origin: karl
+    domains: [societies]
+    drawsOn: [{ citation: "Ostrom, Tiebout and Warren 1961" }, { citation: "Ostrom 2010" }, { citation: "Hayek 1945", artifact: hayek-1945 }]
+    replaces: polycentric-global
+  - id: q6-polycrisis
+    text: Is "polycrisis" a useful description of the present, or does it obscure more than it reveals?
+    origin: karl
+    domains: [condition]
+    drawsOn: [{ citation: "Lawrence, Janzwood and Homer-Dixon 2022", artifact: lawrence-2022 }, { citation: "Morin and Kern 1999" }]
+    replaces: polycrisis-useful
+  - id: q7-rewards-motivation
+    text: Do external rewards undermine intrinsic motivation, and under what conditions?
+    origin: karl
+    domains: [societies]
+    drawsOn: [{ citation: "Ryan and Deci 2000", artifact: ryan-deci-2000 }]
+  - id: q8-planetary-economy
+    text: Can an economy meet human needs while staying within planetary boundaries?
+    origin: karl
+    domains: [condition, societies]
+    drawsOn: [{ citation: "Raworth 2017", artifact: raworth-2017 }, { citation: "Rockström et al. 2009", artifact: rockstrom-2009 }, { citation: "Fullerton 2015", artifact: fullerton-2015 }]
+  - id: q9-health-whole-system
+    text: Is health better understood as a property of the whole system, such as resilience or complexity, than as the absence of disease?
+    origin: karl
+    domains: [societies, lenses]
+    drawsOn: [{ citation: "Engel 1977", artifact: engel-1977 }, { citation: "Lipsitz and Goldberger 1992", artifact: lipsitz-goldberger-1992 }, { citation: "Plsek and Greenhalgh 2001", artifact: plsek-greenhalgh-2001 }]
+  - id: q10-leverage-points
+    text: Which leverage points are most effective for changing a system's behaviour, and how strong is the evidence for Meadows' ranking?
+    origin: karl
+    domains: [living-systems, flourishing]
+    drawsOn: [{ citation: "Meadows 1999", artifact: meadows-1999 }]
+  - id: c1-science-or-metaphor
+    text: Is "living systems" a scientific framework or a metaphor, and does it make testable predictions?
+    origin: challenge
+    domains: [lenses]
+    drawsOn: [{ citation: "Capra and Luisi 2014" }, { citation: "Mitchell 2009" }, { citation: "critics (to find)" }]
+  - id: c2-systems-thinking-failures
+    text: When has applying systems thinking to policy produced worse outcomes than targeted, reductionist interventions?
+    origin: challenge
+    domains: [lenses, flourishing]
+    drawsOn: [{ citation: "Scott 1998", artifact: scott-1998 }, { citation: "cases (to find)" }]
+  - id: c3-markets-coordination
+    text: Do markets and price signals already solve the coordination problems that living-systems approaches claim to address?
+    origin: challenge
+    domains: [societies]
+    drawsOn: [{ citation: "Hayek 1945", artifact: hayek-1945 }, { citation: "Arthur 2014" }]
+  - id: c4-tragedy-global
+    text: Does the tragedy of the commons still hold for large, open-access, global resources where Ostrom's conditions are absent?
+    origin: challenge
+    domains: [societies, condition]
+    drawsOn: [{ citation: "Hardin 1968", artifact: hardin-1968 }, { citation: "Ostrom 1990", artifact: ostrom-1990 }]
+  - id: c5-collapse-falsifiable
+    text: Are claims of systemic collapse or polycrisis falsifiable, and how have past predictions of collapse fared?
+    origin: challenge
+    domains: [condition]
+    drawsOn: [{ citation: "Lawrence et al. 2022", artifact: lawrence-2022 }, { citation: "historical predictions (to find)" }]

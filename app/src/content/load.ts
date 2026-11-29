@@ -7,7 +7,7 @@ import path from 'path';
 import { parse as parseYaml } from 'yaml';
 import { fileAccess, validFileKey } from '../ops/artifact-files';
 import {
-  Agent, Artifact, Basis, CommonsContent, Contributor, Entry, Named, Passage, Question,
+  Agent, Artifact, Basis, CommonsContent, Contributor, Entry, Named, Passage, Question, SeedQuestion,
 } from './types';
 
 /** Repository root: three levels up from app/src/content (or app/dist/content) */
@@ -216,12 +216,40 @@ export function loadContent(): LoadResult {
       notes: data.notes ? str(data.notes) : undefined,
       contributor: str(data.contributor),
       seeded: str(data.seeded),
+      replacedBy: data.replacedBy ? str(data.replacedBy) : undefined,
       file,
     };
     if (!q.id || `${q.id}.md` !== path.basename(file)) errors.push(`${file}: id must match the file name`);
     for (const p of q.positions) for (const id of p.entries) if (!entries.has(id)) errors.push(`${file}: position cites unknown entry "${id}"`);
     checkContributor(file, q.contributor);
     questions.set(q.id, q);
+  }
+
+  // Seed questions (growth/seed-questions.yaml)
+  const seedQuestions: SeedQuestion[] = [];
+  const seedIds = new Set<string>();
+  for (const s of arr<Record<string, unknown>>(readYaml('growth/seed-questions.yaml').questions)) {
+    const sq: SeedQuestion = {
+      id: str(s.id),
+      text: str(s.text),
+      origin: str(s.origin) === 'challenge' ? 'challenge' : 'karl',
+      domains: arr(s.domains).map(str),
+      drawsOn: arr<Record<string, unknown>>(s.drawsOn).map((d) => ({ citation: str(d.citation), artifact: d.artifact ? str(d.artifact) : undefined })),
+      replaces: s.replaces ? str(s.replaces) : undefined,
+    };
+    const where = `growth/seed-questions.yaml ${sq.id || '(no id)'}`;
+    if (!/^[a-z0-9-]+$/.test(sq.id)) errors.push(`${where}: id must be lowercase letters, digits and hyphens`);
+    if (seedIds.has(sq.id) || questions.has(sq.id)) errors.push(`${where}: id is used twice`);
+    if (!sq.text) errors.push(`${where}: no text`);
+    if (!['karl', 'challenge'].includes(str(s.origin))) errors.push(`${where}: origin must be karl or challenge`);
+    for (const d of sq.domains) if (!map.areas.some((a) => a.id === d)) errors.push(`${where}: unknown domain "${d}"`);
+    for (const d of sq.drawsOn) if (d.artifact && !artifacts.has(d.artifact)) errors.push(`${where}: unknown artifact "${d.artifact}"`);
+    if (sq.replaces && !questions.has(sq.replaces)) errors.push(`${where}: replaces unknown question "${sq.replaces}"`);
+    seedIds.add(sq.id);
+    seedQuestions.push(sq);
+  }
+  for (const q of questions.values()) {
+    if (q.replacedBy && !seedIds.has(q.replacedBy)) errors.push(`${q.file}: replacedBy names unknown seed question "${q.replacedBy}"`);
   }
 
   // Agents: every folder in agents/ with a spec.md (development standard, section 5)
@@ -277,6 +305,7 @@ export function loadContent(): LoadResult {
     artifacts,
     entries,
     questions,
+    seedQuestions,
     agents,
     contributors,
     passages,

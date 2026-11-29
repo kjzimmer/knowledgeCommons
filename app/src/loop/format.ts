@@ -67,7 +67,8 @@ function sourceLine(s: SourceLike): string {
 }
 
 /** A reading revision as Markdown with a YAML header: the export's and the repository's reading.md shape */
-export function revisionMarkdown(question: { id: string; text: string; seed: boolean }, r: RevisionLike): string {
+export function revisionMarkdown(question: { id: string; text: string; seed: boolean }, r: RevisionLike & { audits?: unknown[] }): string {
+  const audited = (r.audits?.length ?? 0) > 0;
   const header = {
     question: question.id,
     revision: r.number,
@@ -77,6 +78,8 @@ export function revisionMarkdown(question: { id: string; text: string; seed: boo
     createdAt: r.createdAt.toISOString(),
     sandbox: r.sandbox,
     keptSeedReading: question.seed && !r.sandbox && r.kind === 'recorded',
+    /** The revision went through the auditor (its points show their levels) */
+    audited,
   };
   const points = [...r.points].sort((a, b) => a.order - b.order);
   const lines = [

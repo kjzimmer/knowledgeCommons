@@ -1,7 +1,8 @@
 ---
 id: polycrisis-useful
 question: Is "polycrisis" a useful diagnosis of our time, or a vague label?
-status: open
+status: retired
+replacedBy: q6-polycrisis
 kind: knowledge
 sample: true
 positions:

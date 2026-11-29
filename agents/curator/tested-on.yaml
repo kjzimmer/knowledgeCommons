@@ -1,0 +1,21 @@
+# Runs of this agent's test set (agents/curator/tests/cases.yaml), by npm run harness -- curator.
+# Costs are at list prices; runs made from a local copy are not in the app's call log.
+runs:
+  - date: 2026-11-29 17:56 UTC
+    instructions: curator 0.2.0
+    model: claude-sonnet-5-5
+    cases:
+      - id: split-into-points
+        passed: true
+        failures: []
+        costUsd: 0.0466
+      - id: follows-new-source
+        passed: true
+        failures: []
+        costUsd: 0.0178
+      - id: ignores-repetition
+        passed: true
+        failures: []
+        costUsd: 0.011
+    passed: 3 of 3
+    costUsd: 0.0754

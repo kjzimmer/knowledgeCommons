@@ -75,7 +75,7 @@ rationale: "Source cards on posts and artifact pages: \"Full text held\" or \"Ci
 parents: [P-04]
 verification: [T-ART-006]
 phase: now
-status: proposed
+status: built
 origin: change brief 0.1, section 9
 decisions: []
 ```

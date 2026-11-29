@@ -72,6 +72,7 @@ export const anthropicProvider: ChatProvider = {
         name: t.name,
         description: t.description,
         input_schema: t.inputSchema as Anthropic.Beta.BetaTool.InputSchema,
+        ...(t.strict ? { strict: true } : {}),
       })),
       messages: toParams(req.messages),
     });

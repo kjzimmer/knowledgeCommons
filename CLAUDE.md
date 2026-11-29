@@ -52,6 +52,10 @@ the design documents win; when they disagree with each other or with what is bui
 | `app/src/ops/export.ts` | The full export (tar.gz + manifest), nightly to R2 and at `/export.tar.gz` |
 | `app/src/ops/storage.ts`, `artifact-files.ts` | R2 through the S3 interface; who may read an artifact's file (rights) |
 | `app/src/loop/format.ts` | Plain-text shapes of the question record (reading Markdown, provenance summary) |
+| `app/src/agents/run.ts`, `schemas.ts` | One agent call: published instructions + map, material as `<data>`, output through one tool, validated by code (sources from the material only; "verified" only where text was given) |
+| `app/src/loop/material.ts`, `steps.ts` | What an agent is given for a question; the curator, challenger and auditor steps (shared with the harness) |
+| `app/src/loop/handlers.ts` | The loop on events: reading requested → drafted → challenged → audited (→ one automatic revision); seeding on the allowance |
+| `app/src/site/pages/question.ts`, `design.ts` | The question page components; `/design` shows them with sample data |
 | `app/src/scripts/check-trace.ts` | Traceability check; writes `requirements/traceability.md` |
 | `app/src/scripts/readings-pull.ts` | Writes recorded readings from an export to `questions/<id>/reading.md` for a person to commit |
 | `app/src/routes/pages.ts` | Reviewer pages, `POST /ask`, `POST /operations/run` (steward) |
@@ -66,6 +70,9 @@ npm run content:check                     # validate all content files (run befo
 npm run trace:check                       # requirements traceability (run after editing requirements/, tests/acceptance.yaml, agents/*/spec.md)
 npm test                                  # automated acceptance tests (Node's test runner; no database needed)
 npm run readings:pull -- --file export.tar.gz   # or --url …/export.tar.gz with COMMONS_LINK_TOKEN set
+npm run harness -- curator|challenger|auditor [--case id] [--dry] [--show]   # an agent's test set; costs money unless --dry
+# with the production key, from PowerShell (the Railway CLI is linked there, not in Git Bash):
+#   railway run --service livingSystems -- npm run harness -- auditor
 npm run typecheck
 npm run dev                               # needs .env (see .env.example); port 3100
 npm run review:link -- --name "X" --email x@y.z [--steward]
