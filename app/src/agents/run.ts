@@ -136,9 +136,12 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AgentRun<T>> {
     };
     if (r.stop === 'refusal') throw new AgentOutputError(`${o.agent} declined the task`, ['refusal']);
     const call = r.toolCalls.find((c) => c.name === o.tool.name);
-    const problems = call ? o.validate(call.input).problems : [`No call to ${o.tool.name}${r.stop === 'max-tokens' ? ' (the answer was cut off at the token limit)' : ''}.`];
-    if (call && problems.length === 0) {
-      return { output: o.validate(call.input).value as T, provider: providerId, model: servedModel, instructionVersion: version, costUsd, usage };
+    const checked = call
+      ? safeValidate(o.validate, unstringify(call.input))
+      : { problems: [`No call to ${o.tool.name}${r.stop === 'max-tokens' ? ' (the answer was cut off at the token limit)' : ''}.`] };
+    const problems = checked.problems;
+    if (call && problems.length === 0 && checked.value !== undefined) {
+      return { output: checked.value, provider: providerId, model: servedModel, instructionVersion: version, costUsd, usage };
     }
     if (attempt === 2) {
       console.error(`[agents] ${o.agent}.${o.task}: invalid output`, problems);
@@ -152,4 +155,31 @@ export async function runAgent<T>(o: RunOptions<T>): Promise<AgentRun<T>> {
     }
   }
   throw new Error('unreachable');
+}
+
+/** Models sometimes send a nested list or object as a JSON string; read such a string as what it holds. */
+export function unstringify(v: unknown): unknown {
+  if (typeof v === 'string') {
+    const t = v.trim();
+    if ((t.startsWith('[') && t.endsWith(']')) || (t.startsWith('{') && t.endsWith('}'))) {
+      try {
+        return unstringify(JSON.parse(t));
+      } catch {
+        return v;
+      }
+    }
+    return v;
+  }
+  if (Array.isArray(v)) return v.map(unstringify);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unstringify(x)]));
+  return v;
+}
+
+/** A validator that crashes on an odd shape becomes a problem the agent is told about, never an uncaught error. */
+export function safeValidate<T>(validate: (input: unknown) => { problems: string[]; value?: T }, input: unknown): { problems: string[]; value?: T } {
+  try {
+    return validate(input);
+  } catch (err) {
+    return { problems: [`The output does not have the expected shape (${err instanceof Error ? err.message : String(err)}). Follow the tool's schema: lists as JSON arrays, not strings.`] };
+  }
 }

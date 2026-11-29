@@ -71,6 +71,9 @@ npm run trace:check                       # requirements traceability (run after
 npm test                                  # automated acceptance tests (Node's test runner; no database needed)
 npm run readings:pull -- --file export.tar.gz   # or --url …/export.tar.gz with COMMONS_LINK_TOKEN set
 npm run harness -- curator|challenger|auditor [--case id] [--dry] [--show]   # an agent's test set; costs money unless --dry
+npm run verify:site -- [--url base] [--out dir] [--pages /a,/b]   # Playwright: pages at 360 px and 1280 px, read-only
+# needs COMMONS_LINK_TOKEN (Karl's steward link token, from claudeSites/review-links-2026-10-23.txt; never print it,
+# send it only to the commons site). Never press anything that changes data, and never ask Holon, unless Karl says so.
 # with the production key, from PowerShell (the Railway CLI is linked there, not in Git Bash):
 #   railway run --service livingSystems -- npm run harness -- auditor
 npm run typecheck

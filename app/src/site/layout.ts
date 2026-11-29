@@ -57,11 +57,11 @@ export function page(o: PageOptions): string {
 <body>
 <div class="banner">Concept demo, for invited reviewers. Content marked <em>AI-drafted, unreviewed</em> or <em>sample</em> shows how the commons would work; it is not reviewed knowledge.${recordMode() === 'sandbox' ? html`<br><strong>${SANDBOX_BANNER}</strong>` : ''}</div>
 <header class="site">
-  <div class="wrap header-row">
+  <div class="wrap${o.wide ? ' wide' : ''} header-row">
     <a class="brand" href="/"><span class="ph">[COMMONS NAME]</span><span class="tag">a knowledge commons on living systems</span></a>
     ${o.reviewer ? html`<span class="who">${o.reviewer.name} · <span class="role">${o.reviewer.role === 'steward' ? 'steward' : 'reviewer'}</span>${o.reviewer.via ? html` · via ${o.reviewer.via}` : ''}${o.reviewer.role === 'steward' ? html`<a href="/steward">Steward</a><a href="/sessions">Sessions</a>` : ''}</span>` : ''}
   </div>
-  <nav class="wrap main-nav" aria-label="Main">
+  <nav class="wrap${o.wide ? ' wide' : ''} main-nav" aria-label="Main">
     ${NAV.map(([href, label]) => html`<a href="${href}"${current(href) ? html` aria-current="page"` : ''}>${label}</a>`)}
   </nav>
 </header>
@@ -70,7 +70,7 @@ ${o.sample ? html`<p class="sample-note"><strong>Sample data.</strong> ${o.sampl
 ${o.body}
 </main>
 <footer class="site">
-  <div class="wrap">
+  <div class="wrap${o.wide ? ' wide' : ''}">
     <nav aria-label="Transparency">${TRANSPARENCY.map(([href, label]) => html`<a href="${href}">${label}</a>`)}</nav>
     <p class="export"><a class="button secondary" href="/export.tar.gz">Download the whole commons</a> <span>Everything it holds that may be published, as plain files (the full export).</span></p>
     <p>Everything here is public and inspectable except the private questions people ask Holon. All content lives as plain files in a <a href="https://github.com/kjzimmer/knowledgeCommons" rel="noopener" target="_blank">public repository</a>. Draft 0.2, not adopted.</p>

@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { modelFor } from '../agents/run';
+import { modelFor, safeValidate, unstringify } from '../agents/run';
 import { Allowed, validateAuditReading, validateCurator, validateChallenger } from '../agents/schemas';
 import { readingBlock, QuestionView, RevisionView } from '../site/pages/question';
 import { questionPage as filedQuestionPage } from '../site/pages/knowledge';
@@ -29,6 +29,12 @@ test('T-AGT-002: invalid agent output is rejected with its problems named', () =
   assert.match(validateCurator(reading([point({ status: 'probably' })]), allowed).problems.join(' '), /status "probably"/);
   assert.match(validateCurator(reading([point({ sources: [{ artifact: 'invented-2024', location: '', independenceNote: '' }] })]), allowed).problems.join(' '), /not in the material/);
   assert.match(validateCurator(reading([point(), point()]), allowed).problems.join(' '), /used twice/);
+  // Found on the draft site (Q6, revision 2): a list sent as a JSON string crashed the validator, so the agent was
+  // never told and the event failed. A string that holds a list is read as the list; any other odd shape is a problem.
+  const stringified = { ...reading([]), points: JSON.stringify([point()]) };
+  assert.deepEqual(safeValidate((x) => validateCurator(x, allowed), unstringify(stringified)).problems, []);
+  assert.match(safeValidate((x) => validateCurator(x, allowed), { ...reading([]), points: 'not a list' }).problems.join(' '), /no points/);
+  assert.match(safeValidate((x) => validateCurator(x, allowed), reading([point({ sources: 7 })])).problems.join(' '), /expected shape/);
   const ch = validateChallenger({ challenges: [{ pointKey: 'p1', case: 'x', sources: [], unsourced: false }], questions: [] }, ['p1', 'p2'], allowed).problems.join(' ');
   assert.match(ch, /unsourced must be true/);
   assert.match(ch, /"p2" has no challenge/);

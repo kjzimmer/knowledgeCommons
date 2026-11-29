@@ -307,3 +307,17 @@ the Costs page ($0.23 for the first runs on 2026-11-29).
 
 **Proposed.** Run harnesses on the server (a steward button on an agent's page, as a job) so every call is logged in
 one place (P-02); or have the local harness post its usage to the app.
+
+## F23 · Q6's automatic revision failed on a validator crash
+
+**Found** (2026-11-29, Q6, by the read-only browser check). The first pass ran end to end: drafted (6 points, 4
+missing, 2 new questions), challenged (6 cases), audited (3 of 6 points failed), and a revision was requested. The
+revision event then failed with `(o.points ?? []).entries is not a function`: the curator sent `points` as something
+other than a list (most likely the list written as a JSON string, which models sometimes do with large nested tool
+input). The validator noticed ("There are no points") but crashed on the next line, so the agent was never told and
+given its second try; the worker retried the event, paying for one call each time.
+
+**Fixed** (a bug in what was built, not a design change): the runner reads a list or object sent as a JSON string as
+what it holds, and any validator crash becomes a problem the agent is told about (`safeValidate` in
+`app/src/agents/run.ts`); test added to T-AGT-002. **For the next revision:** whether a handler that fails for a
+code reason should stop retrying at once instead of paying for each retry (decision 0006 retries everything alike).

@@ -250,3 +250,9 @@ details.reading-panel[open] > summary::after { content: "Hide"; }
 
 /* ─── Footer export (F15) ─────────────────────────────────────────────────────────────────────────────── */
 footer.site .export { margin: var(--space-2) 0; }
+
+/* Fold-outs inside a point show that they open (the flex summary hides the browser's own marker) */
+.point details > summary { list-style: none; }
+.point details > summary::-webkit-details-marker { display: none; }
+.point details > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--accent); }
+.point details[open] > summary::before { content: "▾"; }

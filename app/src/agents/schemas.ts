@@ -75,7 +75,8 @@ export function validateCurator(input: unknown, allowed: Allowed): { problems: s
   if (!o.unknowns?.trim()) p.push('unknowns is empty.');
   if (!Array.isArray(o.points) || o.points.length === 0) p.push('There are no points.');
   const keys = new Set<string>();
-  for (const [i, pt] of (o.points ?? []).entries()) {
+  if (p.length && !Array.isArray(o.points)) return { problems: p };
+  for (const [i, pt] of o.points.entries()) {
     const at = `points[${i}]`;
     if (!/^p\d+$/.test(pt.key ?? '')) p.push(`${at}.key must be p1, p2, ….`);
     if (keys.has(pt.key)) p.push(`${at}.key "${pt.key}" is used twice.`);

@@ -91,7 +91,7 @@ ${Array.isArray(runs) && runs.length
     ? html`<pre class="yaml">${toYaml(a.testedOn)}</pre>`
     : html`<p class="muted">No test runs yet. A run reports, for each test case, whether the agent met its standard, and its cost.</p>`}` : ''}
 ${a.tests.map((t) => html`<h3>Test set: ${t.file.split('/').pop()} (example rows only)</h3><pre class="yaml">${toYaml(t.data)}</pre>`)}
-${a.changelog ? html`<h2>History</h2>${markdown(a.changelog)}` : ''}`;
+${a.changelog ? html`<h2>History</h2><div class="doc">${markdown(a.changelog)}</div>` : ''}`;
 }
 
 export async function costsPage(): Promise<Html> {
